@@ -44,8 +44,7 @@ export default function OrdersPage() {
             try {
                 setLoading(true);
 
-                const baseUrl =
-                    process.env.NEXT_PUBLIC_BASE_URL;
+                const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/+$/, "");
 
                 let url;
 

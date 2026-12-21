@@ -20,7 +20,8 @@ import {
   Target,
   SlidersHorizontal,
   Mail,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Settings,
 } from "lucide-react";
 
 const navGroups = [
@@ -133,6 +134,16 @@ const navGroups = [
         href: "/admin/ecommerce/offers",
         icon: SlidersHorizontal ,
       }
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      {
+        label: "Store Settings",
+        href: "/admin/ecommerce/settings",
+        icon: Settings,
+      },
     ],
   },
 ];

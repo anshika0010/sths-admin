@@ -29,6 +29,7 @@ import {
   searchProduct,
     updateProductStatus,
 } from "@/apiService/productApi.js";
+import { getBrands } from "@/apiService/brandApi";
 
 const SEARCH_DEBOUNCE_MS = 400;
 
@@ -89,6 +90,37 @@ export default function ProductsPage() {
   const [searching, setSearching] = useState(false); 
   const searchTimeoutRef = useRef(null);
 
+  // Brand filter: "" = all brands, "none" = products without a brand, else brand id
+  const [brands, setBrands] = useState([]);
+  const [brandFilter, setBrandFilter] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getBrands()
+      .then((response) => {
+        if (cancelled) return;
+        const list = Array.isArray(response?.brands) ? response.brands : [];
+        setBrands(
+          [...list].sort((a, b) =>
+            String(a?.name || "").localeCompare(String(b?.name || ""))
+          )
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setBrands([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleBrandFilterChange = (event) => {
+    setBrandFilter(event.target.value);
+    setPage(1);
+  };
+
 
   useEffect(() => {
     if (searchTimeoutRef.current) {
@@ -121,8 +153,8 @@ export default function ProductsPage() {
       setError(null);
 
       const data = isSearch
-        ? await searchProduct(searchQuery, page, limit)
-        : await getProduct(page, limit);
+        ? await searchProduct(searchQuery, page, limit, brandFilter)
+        : await getProduct(page, limit, brandFilter);
 
       if (!data?.success) {
         throw new Error(
@@ -161,7 +193,7 @@ export default function ProductsPage() {
       setLoading(false);
       setSearching(false);
     }
-  }, [page, limit, searchQuery]);
+  }, [page, limit, searchQuery, brandFilter]);
 
   useEffect(() => {
     fetchProducts();
@@ -645,8 +677,13 @@ return;
   const endItem = total === 0 ? 0 : Math.min(page * limit, total);
 
   const isSearchActive = Boolean(searchQuery);
+  const isFilterActive = isSearchActive || Boolean(brandFilter);
+  const selectedBrandName =
+    brandFilter === "none"
+      ? "No Brand"
+      : brands.find((brand) => String(brand.id) === String(brandFilter))?.name || "";
 
-  if (loading && products.length === 0 && !isSearchActive) {
+  if (loading && products.length === 0 && !isFilterActive) {
     return (
       <div className="w-full space-y-4 sm:space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -663,7 +700,7 @@ return;
     );
   }
 
-  if (error && products.length === 0) {
+  if (error && products.length === 0 && !isFilterActive) {
     return (
       <div className="w-full space-y-4">
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
@@ -699,6 +736,7 @@ return;
       </div>
 
 
+      <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
       <div className="relative w-full sm:max-w-sm">
         <Search
           size={16}
@@ -733,6 +771,39 @@ return;
         )}
       </div>
 
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <select
+            value={brandFilter}
+            onChange={handleBrandFilterChange}
+            aria-label="Filter by brand"
+            className="h-8 w-full rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-56"
+          >
+            <option value="">All brands</option>
+            <option value="none">No brand</option>
+            {brands.map((brand) => (
+              <option key={brand.id} value={String(brand.id)}>
+                {brand.name}
+              </option>
+            ))}
+          </select>
+
+          {brandFilter && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setBrandFilter("");
+                setPage(1);
+              }}
+            >
+              <X size={14} className="mr-1" />
+              Clear
+            </Button>
+          )}
+        </div>
+      </div>
+
       {products.length === 0 ? (
         <div className="w-full rounded-lg border bg-white p-10 text-center text-sm text-muted-foreground">
           {isSearchActive ? (
@@ -741,7 +812,16 @@ return;
               <span className="font-medium text-foreground">
                 &ldquo;{searchQuery}&rdquo;
               </span>
+              {selectedBrandName ? <> in {selectedBrandName}</> : null}
               . Try a different search term.
+            </>
+          ) : brandFilter ? (
+            <>
+              No products found for brand{" "}
+              <span className="font-medium text-foreground">
+                {selectedBrandName || "selected"}
+              </span>
+              .
             </>
           ) : (
             <>No products yet. Click "Add Product" to create your first one.</>

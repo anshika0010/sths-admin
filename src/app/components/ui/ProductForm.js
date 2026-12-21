@@ -361,15 +361,17 @@ function normalizeSeo(value) {
 
   let keywords = seo.keywords;
 
-  if (Array.isArray(keywords)) {
-    keywords = keywords
-      .map((keyword) => String(keyword).trim())
-      .filter(Boolean);
-  } else if (typeof keywords === "string") {
-    keywords = keywords
-      .split(",")
+  // Split any comma/newline separated entries (e.g. a whole pasted list saved
+  // as one tag earlier) into individual keywords and drop duplicates.
+  if (Array.isArray(keywords) || typeof keywords === "string") {
+    keywords = (Array.isArray(keywords) ? keywords : [keywords])
+      .flatMap((keyword) => String(keyword).split(/[,\n]/))
       .map((keyword) => keyword.trim())
-      .filter(Boolean);
+      .filter(Boolean)
+      .filter(
+        (keyword, index, list) =>
+          list.findIndex((k) => k.toLowerCase() === keyword.toLowerCase()) === index
+      );
   } else {
     keywords = [];
   }
@@ -1439,6 +1441,46 @@ function cancelCloseForm() {
     useState({
       ...emptyForm,
     });
+
+  // Adds one or more SEO keywords from a comma/newline separated string,
+  // skipping blanks and case-insensitive duplicates.
+  const addSeoKeywords = (text) => {
+    const incoming = String(text || "")
+      .split(/[,\n]/)
+      .map((keyword) => keyword.trim())
+      .filter(Boolean);
+
+    if (!incoming.length) {
+      return;
+    }
+
+    setForm((prev) => {
+      const merged = Array.isArray(prev.seo?.keywords)
+        ? [...prev.seo.keywords]
+        : [];
+
+      incoming.forEach((keyword) => {
+        const exists = merged.some(
+          (item) => String(item).toLowerCase() === keyword.toLowerCase()
+        );
+        if (!exists) {
+          merged.push(keyword);
+        }
+      });
+
+      if (merged.length === (prev.seo?.keywords || []).length) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        seo: {
+          ...prev.seo,
+          keywords: merged,
+        },
+      };
+    });
+  };
   const [categoryPath, setCategoryPath] = useState([]);
   function flattenCategories(items = [], parentId = null, result = []) {
     items.forEach((category) => {
@@ -2766,6 +2808,16 @@ function cancelCloseForm() {
 
     const seoPayload = {
       ...form.seo,
+      // Always save keywords as separate entries, even if a comma-joined
+      // string slipped in as one tag.
+      keywords: (Array.isArray(form.seo?.keywords) ? form.seo.keywords : [])
+        .flatMap((keyword) => String(keyword).split(/[,\n]/))
+        .map((keyword) => keyword.trim())
+        .filter(Boolean)
+        .filter(
+          (keyword, index, list) =>
+            list.findIndex((k) => k.toLowerCase() === keyword.toLowerCase()) === index
+        ),
       schema: {
         ...form.seo.schema,
         resolvedJson:
@@ -5006,37 +5058,35 @@ function cancelCloseForm() {
                       }
 
                       event.preventDefault();
-
-                      const value = event.currentTarget.value
-                        .trim()
-                        .replace(/,$/, "");
-
-                      if (!value) {
+                      addSeoKeywords(event.currentTarget.value);
+                      event.currentTarget.value = "";
+                    }}
+                    onChange={(event) => {
+                      // Auto-split as soon as a comma appears; keep the
+                      // trailing fragment in the input for further typing.
+                      const value = event.currentTarget.value;
+                      if (!/[,\n]/.test(value)) {
                         return;
                       }
 
-                      setForm((prev) => {
-                        const currentKeywords = Array.isArray(prev.seo?.keywords)
-                          ? prev.seo.keywords
-                          : [];
+                      const parts = value.split(/[,\n]/);
+                      const remainder = parts.pop() || "";
+                      addSeoKeywords(parts.join(","));
+                      event.currentTarget.value = remainder.trimStart();
+                    }}
+                    onPaste={(event) => {
+                      const pasted = event.clipboardData?.getData("text") || "";
+                      if (!/[,\n]/.test(pasted)) {
+                        return;
+                      }
 
-                        const alreadyExists = currentKeywords.some(
-                          (item) => item.toLowerCase() === value.toLowerCase()
-                        );
-
-                        if (alreadyExists) {
-                          return prev;
-                        }
-
-                        return {
-                          ...prev,
-                          seo: {
-                            ...prev.seo,
-                            keywords: [...currentKeywords, value],
-                          },
-                        };
-                      });
-
+                      // Pasted list: every entry (including the last) becomes a tag.
+                      event.preventDefault();
+                      addSeoKeywords(`${event.currentTarget.value},${pasted}`);
+                      event.currentTarget.value = "";
+                    }}
+                    onBlur={(event) => {
+                      addSeoKeywords(event.currentTarget.value);
                       event.currentTarget.value = "";
                     }}
                   />
@@ -5044,7 +5094,7 @@ function cancelCloseForm() {
               </div>
 
               <p className="text-xs text-muted-foreground">
-                Type a keyword and press Enter or comma to add it.
+                Type a keyword and press Enter or comma, or paste a comma-separated list — it splits automatically.
               </p>
             </div>
 

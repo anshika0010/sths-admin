@@ -136,15 +136,18 @@ export default function CategoriesPage() {
       ...defaults,
       ...(seo || {}),
       keywordsInput: "",
-      keywords: Array.isArray(seo?.keywords)
-        ? seo.keywords
-          .map((keyword) => String(keyword).trim())
-          .filter(Boolean)
-        : typeof seo?.keywords === "string"
-          ? seo.keywords
-            .split(",")
-            .map((keyword) => keyword.trim())
-            .filter(Boolean)
+      // Split comma/newline separated entries (e.g. a pasted list saved as
+      // one tag earlier) into individual keywords and drop duplicates.
+      keywords:
+        Array.isArray(seo?.keywords) || typeof seo?.keywords === "string"
+          ? (Array.isArray(seo.keywords) ? seo.keywords : [seo.keywords])
+      .flatMap((keyword) => String(keyword).split(/[,\n]/))
+      .map((keyword) => keyword.trim())
+      .filter(Boolean)
+      .filter(
+        (keyword, index, list) =>
+          list.findIndex((k) => k.toLowerCase() === keyword.toLowerCase()) === index
+      )
           : [],
       facebook: {
         ...defaults.facebook,
@@ -571,6 +574,23 @@ export default function CategoriesPage() {
   };
 
   const handleKeywordInput = (value) => {
+    // Auto-split as soon as a comma / newline appears (typing or paste).
+    // Everything before the last separator becomes tags; the trailing
+    // fragment stays in the input so the user can keep typing.
+    if (/[,\n]/.test(value)) {
+      const parts = value.split(/[,\n]/);
+      const remainder = parts.pop() || "";
+      addKeyword(parts.join(","));
+      setCategoryForm((prev) => ({
+        ...prev,
+        seo: {
+          ...prev.seo,
+          keywordsInput: remainder.trimStart(),
+        },
+      }));
+      return;
+    }
+
     setCategoryForm((prev) => ({
       ...prev,
       seo: {
@@ -578,6 +598,19 @@ export default function CategoriesPage() {
         keywordsInput: value,
       },
     }));
+  };
+
+  const handleKeywordPaste = (event) => {
+    const pasted = event.clipboardData?.getData("text") || "";
+
+    if (!/[,\n]/.test(pasted)) {
+      return;
+    }
+
+    // Pasted list: turn every entry (including the last) into a tag.
+    event.preventDefault();
+    const current = categoryForm.seo.keywordsInput || "";
+    addKeyword(`${current},${pasted}`);
   };
 
   const addKeyword = (value) => {
@@ -594,7 +627,7 @@ export default function CategoriesPage() {
       }
 
       const newKeywords = input
-        .split(",")
+        .split(/[,\n]/)
         .map((keyword) => keyword.trim())
         .filter(Boolean);
 
@@ -667,10 +700,13 @@ export default function CategoriesPage() {
       categoryForm.seo.keywords
     )
       ? categoryForm.seo.keywords
-        .map((keyword) =>
-          String(keyword).trim()
-        )
-        .filter(Boolean)
+      .flatMap((keyword) => String(keyword).split(/[,\n]/))
+      .map((keyword) => keyword.trim())
+      .filter(Boolean)
+      .filter(
+        (keyword, index, list) =>
+          list.findIndex((k) => k.toLowerCase() === keyword.toLowerCase()) === index
+      )
       : [];
 
     return {
@@ -1658,6 +1694,9 @@ export default function CategoriesPage() {
                         }
                         onBlur={
                           handleKeywordBlur
+                        }
+                        onPaste={
+                          handleKeywordPaste
                         }
                         placeholder="Type keyword and press Enter"
                         disabled={saving}

@@ -47,10 +47,16 @@ import {
   AlertTriangle,
   CheckCircle2,
   XCircle,
+  Loader2,
+  RefreshCw,
+  ExternalLink,
+  Star,
+  Clock,
 } from "lucide-react";
 
 import axios from "axios";
 import { useState } from "react";
+import { toast } from "sonner";
 
 const paymentColors = {
   partial_paid:"bg-green-100 border-green-200 text-black-700 p-4 text-[15px] font-bold",
@@ -114,47 +120,40 @@ export default function OrderTable({
   onDelete,
   onOrderClick,
 }) {
-  const [serviceMode, setServiceMode] = useState(false);
-  const [paymentMode, setPaymentMode] = useState("");
-  const [shipmentType, setShipmentType] = useState("");
-
-  const [deliveryPathner, setDeliveryPathner] = useState([]);
-  const [deliveryStatus, setDeliveyStatus] = useState(false);
-  const [selectedDeliveryPartner, setSelectedDeliveryPartner] =
-    useState(null);
-
+  // Shiprocket: Ship Now -> couriers (rate ke saath) -> confirm -> ship
+  const [courierDialogOpen, setCourierDialogOpen] = useState(false);
+  const [courierInfo, setCourierInfo] = useState(null); // serviceability response
+  const [selectedCourier, setSelectedCourier] = useState(null);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [couriersLoadingId, setCouriersLoadingId] = useState(null);
 
   const [shipmentDetailsOpen, setShipmentDetailsOpen] = useState(false);
   const [shipmentDetails, setShipmentDetails] = useState(null);
+  const [stepLoading, setStepLoading] = useState(null); // "label" | "manifest" | ...
+  const [tracking, setTracking] = useState(null);
+  const [trackingLoading, setTrackingLoading] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [partnerLoading, setPartnerLoading] = useState(false);
-
-  const [from, setFrom] = useState("201309");
-  const [to, setTo] = useState("");
 
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
   const [confirmOrder, setConfirmOrder] = useState(null);
 
-  const resetShipmentData = () => {
-    setServiceMode(false);
-    setDeliveyStatus(false);
+  const api = (method, path, data) =>
+    axios({
+      method,
+      url: `${(process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/+$/, "")}/api/shipping${path}`,
+      data,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("pm_admin_token")}`,
+      },
+    }).then((r) => r.data);
 
-    setFrom("");
-    setTo("");
+  const errMsg = (err, fallback) => err?.response?.data?.message || err?.message || fallback;
 
-    setPaymentMode("");
-    setShipmentType("");
-
-    setDeliveryPathner([]);
-    setSelectedDeliveryPartner(null);
-
-    setSelectedOrder(null);
-
-    window.location.reload();
-  };
+  const reloadSoon = () => setTimeout(() => window.location.reload(), 900);
 
   const openConfirmDialog = (action, order) => {
     setConfirmAction(action);
@@ -171,73 +170,89 @@ export default function OrderTable({
   };
 
   const handleViewShipmentDetails = (e, order) => {
-    e.stopPropagation();
+    e?.stopPropagation();
 
     setShipmentDetails(order);
+    setTracking(null);
     setShipmentDetailsOpen(true);
   };
 
-  const handleShipmentClick = (e, order) => {
+  // Ship Now: seedha Shiprocket se is order ke liye couriers + rate laao
+  const handleShipmentClick = async (e, order) => {
     e.stopPropagation();
 
-    if (
-      order.displayStage === "pending" ||
-      order.shipmentStatus === "cancelled"
-    ) {
+    if (order.displayStage === "pending" || order.shipmentStatus === "cancelled") {
       return;
     }
 
-    if (order.shipmentStatus === "not_shipped") {
-      setSelectedOrder(order);
-      setTo(order.shippingPincode || "");
-      setServiceMode(true);
+    if (order.shipmentStatus !== "not_shipped") {
+      handleViewShipmentDetails(e, order);
       return;
     }
-
-    handleViewShipmentDetails(e, order);
-  };
-
-  const handleCreateVelocity = async () => {
-    if (!selectedOrder) return;
 
     try {
-      setLoading(true);
+      setCouriersLoadingId(order.id);
+      const data = await api("post", `/serviceability/${order.id}`);
 
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-
-      const token = sessionStorage.getItem("pm_admin_token");
-
-      const url = `${baseUrl}/api/velocity/serviceability`;
-
-      const response = await axios.post(
-        url,
-        {
-          from: from,
-          to: to,
-          payment_mode: paymentMode,
-          shipment_type: shipmentType,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.data.success) {
-        setDeliveryPathner(response.data.couriers || []);
-
-        setServiceMode(false);
-        setDeliveyStatus(true);
+      if (!data.serviceable) {
+        toast.error(`No courier delivers to ${data.deliveryPincode} right now.`);
+        return;
       }
-    } catch (err) {
-      console.error(
-        "Serviceability error:",
-        err.response?.data || err.message
+
+      setSelectedOrder(order);
+      setCourierInfo(data);
+      setSelectedCourier(
+        data.couriers.find((c) => c.recommended) || data.couriers[0] || null
       );
+      setCourierDialogOpen(true);
+    } catch (err) {
+      toast.error(errMsg(err, "Could not load couriers"));
     } finally {
-      setLoading(false);
+      setCouriersLoadingId(null);
+    }
+  };
+
+  const handleCloseCourierDialog = (open) => {
+    if (partnerLoading) return;
+    setCourierDialogOpen(open);
+
+    if (!open) {
+      setCourierInfo(null);
+      setSelectedCourier(null);
+      setSelectedOrder(null);
+    }
+  };
+
+  const handleConfirmDeliveryPartner = () => {
+    if (!selectedOrder || !selectedCourier) return;
+    openConfirmDialog("create", selectedOrder);
+  };
+
+  const createShipment = async () => {
+    if (!selectedOrder || !selectedCourier) return;
+
+    try {
+      setPartnerLoading(true);
+      const data = await api("post", `/ship/${selectedOrder.id}`, {
+        courierId: selectedCourier.courierId,
+      });
+
+      if (data.warnings?.length) {
+        toast.warning(`Shipment created (AWB ${data.order?.awbCode}). Retry from details: ${data.warnings.join("; ")}`, {
+          duration: 10000,
+        });
+      } else {
+        toast.success(`Shipment created. AWB ${data.order?.awbCode}`);
+      }
+
+      setConfirmDialogOpen(false);
+      setCourierDialogOpen(false);
+      reloadSoon();
+    } catch (err) {
+      // Order Shiprocket par ban gaya ho to dobara "Ship Now" wahin se aage badhega
+      toast.error(errMsg(err, "Could not create shipment"), { duration: 10000 });
+    } finally {
+      setPartnerLoading(false);
     }
   };
 
@@ -246,123 +261,74 @@ export default function OrderTable({
 
     try {
       setLoading(true);
+      await api("post", `/cancel/${confirmOrder.id}`);
+      toast.success("Shipment cancelled");
 
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-
-      const token = sessionStorage.getItem("pm_admin_token");
-
-      const url = `${baseUrl}/api/velocity/cancel/${confirmOrder.id}`;
-
-      const response = await axios.post(
-        url,
-        {},
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.data.success) {
-        setConfirmDialogOpen(false);
-        setConfirmAction(null);
-        setConfirmOrder(null);
-
-        window.location.reload();
-      }
+      setConfirmDialogOpen(false);
+      setConfirmAction(null);
+      setConfirmOrder(null);
+      reloadSoon();
     } catch (err) {
-      console.error(
-        "Cancel shipment error:",
-        err.response?.data || err.message
-      );
+      toast.error(errMsg(err, "Could not cancel shipment"));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCloseServiceDialog = (open) => {
-    setServiceMode(open);
-
-    if (!open) {
-      setFrom("");
-      setTo("");
-
-      setPaymentMode("");
-      setShipmentType("");
-
-      setSelectedOrder(null);
-    }
-  };
-
-  const handleClosePartnerDialog = (open) => {
-    setDeliveyStatus(open);
-
-    if (!open) {
-      setDeliveryPathner([]);
-      setSelectedDeliveryPartner(null);
-
-      setFrom("");
-      setTo("");
-
-      setPaymentMode("");
-      setShipmentType("");
-
-      setSelectedOrder(null);
-    }
-  };
-
-  const handleSelectDeliveryPartner = (partner) => {
-    setSelectedDeliveryPartner(partner);
-  };
-
-  const handleConfirmDeliveryPartner = () => {
-    if (!selectedOrder || !selectedDeliveryPartner) {
-      return;
-    }
-
-    openConfirmDialog("create", selectedOrder);
-  };
-
-  const createShipment = async () => {
-    if (!selectedOrder || !selectedDeliveryPartner) {
-      return;
-    }
+  // Details dialog: label / manifest / invoice / pickup dobara
+  const runStep = async (step) => {
+    if (!shipmentDetails) return;
 
     try {
-      setPartnerLoading(true);
+      setStepLoading(step);
+      const data = await api("post", `/${step}/${shipmentDetails.id}`);
+      setShipmentDetails((d) => ({ ...d, ...data.order }));
+      toast.success(step === "pickup" ? "Pickup scheduled" : `${step[0].toUpperCase()}${step.slice(1)} ready`);
+      return data.order;
+    } catch (err) {
+      toast.error(errMsg(err, `Could not complete ${step}`));
+      return null;
+    } finally {
+      setStepLoading(null);
+    }
+  };
 
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+  // PDF hai to kholo, nahi to bana ke kholo
+  const openDocument = async (step, urlField) => {
+    const url = shipmentDetails?.[urlField] || (await runStep(step))?.[urlField];
+    if (url) window.open(url, "_blank", "noopener,noreferrer");
+  };
 
-      const token = sessionStorage.getItem("pm_admin_token");
+  const loadTracking = async () => {
+    if (!shipmentDetails) return;
 
-      const url = `${baseUrl}/api/velocity/shipment/${selectedOrder.id}`;
-
-      const response = await axios.post(
-        url,
-        {},
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.data.success) {
-        setConfirmDialogOpen(false);
-        setConfirmAction(null);
-        setConfirmOrder(null);
-
-        resetShipmentData();
+    try {
+      setTrackingLoading(true);
+      const data = await api("get", `/track-admin/${shipmentDetails.id}`);
+      setTracking(data.tracking || { activities: [], empty: true });
+      if (data.tracking?.status) {
+        setShipmentDetails((d) => ({ ...d, shipmentStatus: data.tracking.status }));
       }
     } catch (err) {
-      console.error(
-        "Create shipment error:",
-        err.response?.data || err.message
-      );
+      toast.error(errMsg(err, "Could not fetch tracking"));
     } finally {
-      setPartnerLoading(false);
+      setTrackingLoading(false);
+    }
+  };
+
+  const handleResetShipment = async () => {
+    if (!shipmentDetails) return;
+
+    try {
+      setStepLoading("reset");
+      await api("post", `/reset/${shipmentDetails.id}`);
+      toast.success("Shipment reset. Use Ship Now to ship again.");
+      setShipmentDetailsOpen(false);
+      reloadSoon();
+    } catch (err) {
+      toast.error(errMsg(err, "Could not reset shipment"));
+    } finally {
+      setStepLoading(null);
     }
   };
 
@@ -546,7 +512,14 @@ export default function OrderTable({
                     }}
                     className="cursor-pointer border-green-300 bg-green-100 p-4 text-[15px] font-bold text-black-700 hover:bg-green-200"
                   >
-                    Ship Now
+                    {couriersLoadingId === o.id ? (
+                      <>
+                        <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                        Checking…
+                      </>
+                    ) : (
+                      "Ship Now"
+                    )}
                   </Badge>
                 ) : o.shipmentStatus === "cancelled" ? (
                   <div className="flex items-center gap-2">
@@ -602,213 +575,120 @@ export default function OrderTable({
       </Table>
 
       <Dialog
-        open={serviceMode}
-        onOpenChange={handleCloseServiceDialog}
+        open={courierDialogOpen}
+        onOpenChange={handleCloseCourierDialog}
       >
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[640px]">
           <DialogHeader>
-            <DialogTitle>Create Shipment</DialogTitle>
+            <DialogTitle>Select Courier</DialogTitle>
 
             <DialogDescription>
-              Enter shipment details for{" "}
+              Shiprocket couriers for{" "}
               <span className="font-medium text-slate-900">
-                {selectedOrder?.orderNumber ||
-                  `#${selectedOrder?.id}`}
+                {selectedOrder?.orderNumber || `#${selectedOrder?.id}`}
               </span>
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 pt-2">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">
-                From Pincode
-              </label>
-
-              <Input
-                placeholder="Enter pickup pincode"
-                value={from}
-                disabled
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">
-                To Pincode
-              </label>
-
-              <Input
-                placeholder="Enter delivery pincode"
-                value={to}
-                disabled
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">
-                Payment Mode
-              </label>
-
-              <Select
-                value={paymentMode}
-                onValueChange={setPaymentMode}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select payment mode" />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="Prepaid">
-                    Prepaid
-                  </SelectItem>
-
-                  <SelectItem value="COD">
-                    COD
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">
-                Shipment Type
-              </label>
-
-              <Select
-                value={shipmentType}
-                onValueChange={setShipmentType}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select shipment type" />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="Forward">
-                    Forward
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-3">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() =>
-                  handleCloseServiceDialog(false)
-                }
-                disabled={loading}
-              >
-                Cancel
-              </Button>
-
-              <Button
-                type="button"
-                disabled={
-                  loading ||
-                  !paymentMode ||
-                  !shipmentType
-                }
-                onClick={handleCreateVelocity}
-              >
-                {loading
-                  ? "Checking..."
-                  : "Check Availability"}
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={deliveryStatus}
-        onOpenChange={handleClosePartnerDialog}
-      >
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>
-              Select Delivery Partner
-            </DialogTitle>
-
-            <DialogDescription>
-              Select a delivery partner for{" "}
-              <span className="font-medium text-slate-900">
-                {selectedOrder?.orderNumber ||
-                  `#${selectedOrder?.id}`}
-              </span>
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="max-h-[450px] space-y-3 overflow-y-auto pr-1">
-            {deliveryPathner.length === 0 ? (
-              <div className="rounded-lg border border-dashed p-8 text-center">
-                <p className="text-sm text-slate-500">
-                  No delivery partners available.
+          {courierInfo && (
+            <div className="grid grid-cols-2 gap-2 rounded-lg border bg-slate-50 p-3 text-xs text-slate-600 sm:grid-cols-4">
+              <div>
+                <p className="text-slate-400">From → To</p>
+                <p className="font-medium text-slate-900">
+                  {courierInfo.pickupPincode} → {courierInfo.deliveryPincode}
                 </p>
               </div>
-            ) : (
-              deliveryPathner.map((partner) => {
-                const isSelected =
-                  selectedDeliveryPartner?.carrier_id ===
-                  partner.carrier_id;
+              <div>
+                <p className="text-slate-400">Payment</p>
+                <p className="font-medium text-slate-900">{courierInfo.paymentMode}</p>
+              </div>
+              <div>
+                <p className="text-slate-400">{courierInfo.paymentMode === "COD" ? "COD to collect" : "Order value"}</p>
+                <p className="font-medium text-slate-900">
+                  {courierInfo.paymentMode === "COD"
+                    ? formatAmount(courierInfo.codAmount)
+                    : formatAmount(selectedOrder?.totalAmount)}
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-400">Package</p>
+                <p className="font-medium text-slate-900">
+                  {courierInfo.package?.weight} kg
+                </p>
+              </div>
+            </div>
+          )}
 
-                return (
-                  <div
-                    key={partner.carrier_id}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleSelectDeliveryPartner(partner);
-                    }}
-                    className={`cursor-pointer rounded-lg border p-4 transition ${
-                      isSelected
-                        ? "border-blue-500 bg-blue-50 ring-1 ring-blue-500"
-                        : "border-slate-200 hover:border-slate-400 hover:bg-slate-50"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="min-w-0">
-                        <div className="font-medium text-slate-900">
-                          {partner.carrier_name}
-                        </div>
+          <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
+            {(courierInfo?.couriers || []).map((c) => {
+              const isSelected = selectedCourier?.courierId === c.courierId;
 
-                        <div className="mt-1 text-xs text-slate-400">
-                          Carrier ID: {partner.carrier_id}
-                        </div>
-
-                        <div className="mt-2 text-sm text-slate-600">
-                          Expected Delivery:{" "}
-                          <span className="font-medium">
-                            {formatDate(
-                              partner.expected_delivery_date
-                            )}
-                          </span>
-                        </div>
+              return (
+                <div
+                  key={c.courierId}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedCourier(c);
+                  }}
+                  className={`cursor-pointer rounded-lg border p-3 transition ${
+                    isSelected
+                      ? "border-blue-500 bg-blue-50 ring-1 ring-blue-500"
+                      : "border-slate-200 hover:border-slate-400 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium text-slate-900">{c.name}</span>
+                        {c.recommended && (
+                          <Badge className="bg-emerald-600 text-[10px] text-white">Recommended</Badge>
+                        )}
+                        {c.isSurface && (
+                          <Badge variant="outline" className="text-[10px]">Surface</Badge>
+                        )}
                       </div>
 
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                        {(c.estimatedDays || c.etd) && (
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {c.estimatedDays ? `${c.estimatedDays} days` : ""}
+                            {c.etd ? ` · by ${c.etd}` : ""}
+                          </span>
+                        )}
+                        {c.rating != null && (
+                          <span className="flex items-center gap-1">
+                            <Star className="h-3 w-3" />
+                            {c.rating}
+                          </span>
+                        )}
+                        {c.codCharges > 0 && <span>COD fee {formatAmount(c.codCharges)}</span>}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="text-base font-semibold text-slate-900">
+                        {formatAmount(c.rate)}
+                      </span>
                       <div
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                          isSelected
-                            ? "border-blue-600 bg-blue-600"
-                            : "border-slate-300 bg-white"
+                          isSelected ? "border-blue-600 bg-blue-600" : "border-slate-300 bg-white"
                         }`}
                       >
-                        {isSelected && (
-                          <div className="h-2 w-2 rounded-full bg-white" />
-                        )}
+                        {isSelected && <div className="h-2 w-2 rounded-full bg-white" />}
                       </div>
                     </div>
                   </div>
-                );
-              })
-            )}
+                </div>
+              );
+            })}
           </div>
 
-          <div className="flex justify-end gap-2 pt-4">
+          <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                handleClosePartnerDialog(false)
-              }
+              onClick={() => handleCloseCourierDialog(false)}
               disabled={partnerLoading}
             >
               Cancel
@@ -816,13 +696,10 @@ export default function OrderTable({
 
             <Button
               type="button"
-              disabled={
-                !selectedDeliveryPartner ||
-                partnerLoading
-              }
+              disabled={!selectedCourier || partnerLoading}
               onClick={handleConfirmDeliveryPartner}
             >
-              Create Shipment
+              Continue
             </Button>
           </div>
         </DialogContent>
@@ -985,17 +862,17 @@ export default function OrderTable({
                       </span>
 
                       <span className="text-sm font-semibold text-slate-900">
-                        {selectedDeliveryPartner?.carrier_name}
+                        {selectedCourier?.name}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-sm text-slate-500">
-                        Carrier ID
+                        Shipping Charge
                       </span>
 
-                      <span className="font-mono text-xs text-slate-700">
-                        {selectedDeliveryPartner?.carrier_id}
+                      <span className="text-sm font-semibold text-slate-900">
+                        {formatAmount(selectedCourier?.rate)}
                       </span>
                     </div>
 
@@ -1005,9 +882,8 @@ export default function OrderTable({
                       </span>
 
                       <span className="text-sm font-medium text-slate-900">
-                        {formatDate(
-                          selectedDeliveryPartner?.expected_delivery_date
-                        )}
+                        {selectedCourier?.etd ||
+                          (selectedCourier?.estimatedDays ? `${selectedCourier.estimatedDays} days` : "-")}
                       </span>
                     </div>
 
@@ -1019,19 +895,21 @@ export default function OrderTable({
                       </span>
 
                       <Badge variant="outline">
-                        {paymentMode}
+                        {courierInfo?.paymentMode}
                       </Badge>
                     </div>
 
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="text-sm text-slate-500">
-                        Shipment Type
-                      </span>
+                    {courierInfo?.paymentMode === "COD" && (
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-sm text-slate-500">
+                          COD to collect
+                        </span>
 
-                      <Badge variant="outline">
-                        {shipmentType}
-                      </Badge>
-                    </div>
+                        <span className="text-sm font-semibold text-slate-900">
+                          {formatAmount(courierInfo?.codAmount)}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -1040,8 +918,9 @@ export default function OrderTable({
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
 
                     <p className="text-xs leading-5 text-green-700">
-                      Confirming will create the shipment
-                      with the selected delivery partner.
+                      Creates the order on Shiprocket, assigns the
+                      AWB, schedules pickup and generates the label,
+                      manifest and invoice.
                     </p>
                   </div>
                 </div>
@@ -1154,21 +1033,45 @@ export default function OrderTable({
 
                   <div>
                     <p className="text-xs text-slate-500">
-                      Velocity Order ID
+                      Shiprocket Order ID
                     </p>
 
                     <p className="mt-1 break-all font-mono text-sm text-slate-900">
-                      {shipmentDetails.velocityOrderId || "-"}
+                      {shipmentDetails.shiprocketOrderId || "-"}
                     </p>
                   </div>
 
                   <div>
                     <p className="text-xs text-slate-500">
-                      Velocity Shipment ID
+                      Shiprocket Shipment ID
                     </p>
 
                     <p className="mt-1 break-all font-mono text-sm text-slate-900">
-                      {shipmentDetails.velocityShipmentId || "-"}
+                      {shipmentDetails.shiprocketShipmentId || "-"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-slate-500">
+                      Shipping Charge
+                    </p>
+
+                    <p className="mt-1 text-sm text-slate-900">
+                      {shipmentDetails.shippingCharge != null
+                        ? formatAmount(shipmentDetails.shippingCharge)
+                        : "-"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-slate-500">
+                      Pickup
+                    </p>
+
+                    <p className="mt-1 text-sm text-slate-900">
+                      {shipmentDetails.pickupScheduledAt
+                        ? formatDateTime(shipmentDetails.pickupScheduledAt)
+                        : "Not scheduled"}
                     </p>
                   </div>
 
@@ -1201,40 +1104,133 @@ export default function OrderTable({
                   </div>
                 </div>
 
-                {shipmentDetails.labelUrl &&
-                  shipmentDetails.shipmentStatus !== "cancelled" && (
-                    <div className="mt-4 border-t pt-4">
+                {shipmentDetails.shipmentError && shipmentDetails.shipmentStatus !== "cancelled" && (
+                  <div className="mt-4 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <span>{shipmentDetails.shipmentError}</span>
+                  </div>
+                )}
+
+                {shipmentDetails.shipmentStatus === "cancelled" ? (
+                  <div className="mt-4 border-t pt-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleResetShipment}
+                      disabled={stepLoading === "reset"}
+                    >
+                      {stepLoading === "reset" ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                      )}
+                      Ship Again
+                    </Button>
+                  </div>
+                ) : (
+                  shipmentDetails.awbCode && (
+                    <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
+                      {[
+                        ["label", "labelUrl", "Label"],
+                        ["manifest", "manifestUrl", "Manifest"],
+                        ["invoice", "invoiceUrl", "Invoice"],
+                      ].map(([step, field, label]) => (
+                        <Button
+                          key={step}
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openDocument(step, field)}
+                          disabled={Boolean(stepLoading)}
+                        >
+                          {stepLoading === step ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <FileText className="mr-2 h-4 w-4" />
+                          )}
+                          {shipmentDetails[field] ? label : `Generate ${label}`}
+                          {shipmentDetails[field] && <Download className="ml-2 h-3.5 w-3.5" />}
+                        </Button>
+                      ))}
+
+                      {!shipmentDetails.pickupScheduledAt && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => runStep("pickup")}
+                          disabled={Boolean(stepLoading)}
+                        >
+                          {stepLoading === "pickup" ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <Truck className="mr-2 h-4 w-4" />
+                          )}
+                          Schedule Pickup
+                        </Button>
+                      )}
+
                       <Button
                         type="button"
                         variant="outline"
-                        className="w-full sm:w-auto"
-                        onClick={() => {
-                          const link =
-                            document.createElement("a");
-
-                          link.href =
-                            shipmentDetails.labelUrl;
-
-                          link.download = `shipping-label-${
-                            shipmentDetails.trackingNumber ||
-                            "label"
-                          }.pdf`;
-
-                          document.body.appendChild(link);
-
-                          link.click();
-
-                          document.body.removeChild(link);
-                        }}
+                        size="sm"
+                        onClick={loadTracking}
+                        disabled={trackingLoading}
                       >
-                        <FileText className="mr-2 h-4 w-4" />
-
-                        Download Shipping Label
-
-                        <Download className="ml-2 h-3.5 w-3.5" />
+                        {trackingLoading ? (
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                          <MapPin className="mr-2 h-4 w-4" />
+                        )}
+                        Track
                       </Button>
+
+                      {shipmentDetails.trackingUrl && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => window.open(shipmentDetails.trackingUrl, "_blank", "noopener,noreferrer")}
+                        >
+                          <ExternalLink className="mr-2 h-4 w-4" />
+                          Tracking page
+                        </Button>
+                      )}
                     </div>
-                  )}
+                  )
+                )}
+
+                {tracking && (
+                  <div className="mt-4 border-t pt-4">
+                    {tracking.empty || !tracking.activities?.length ? (
+                      <p className="text-sm text-slate-500">No tracking updates yet.</p>
+                    ) : (
+                      <>
+                        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                          <span className="font-medium text-slate-900">
+                            {tracking.statusLabel || tracking.status}
+                          </span>
+                          {tracking.expectedDelivery && (
+                            <span className="text-slate-500">
+                              Expected: {tracking.expectedDelivery}
+                            </span>
+                          )}
+                        </div>
+                        <ol className="max-h-64 space-y-3 overflow-y-auto border-l pl-4">
+                          {tracking.activities.map((a, i) => (
+                            <li key={`${a.date}-${i}`} className="relative">
+                              <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-slate-400" />
+                              <p className="text-sm text-slate-900">{a.activity}</p>
+                              <p className="text-xs text-slate-500">
+                                {[a.location, a.date].filter(Boolean).join(" · ")}
+                              </p>
+                            </li>
+                          ))}
+                        </ol>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div>
@@ -1581,7 +1577,8 @@ export default function OrderTable({
                 </div>
               </div>
 
-              {(shipmentDetails.razorpayOrderId ||
+              {(shipmentDetails.payuTxnId ||
+                shipmentDetails.payuPaymentId ||
                 shipmentDetails.razorpayPaymentId) && (
                 <div className="rounded-xl border bg-slate-50 p-4">
                   <h3 className="mb-3 text-sm font-semibold text-slate-900">
@@ -1589,29 +1586,23 @@ export default function OrderTable({
                   </h3>
 
                   <div className="space-y-3 text-xs">
-                    {shipmentDetails.razorpayOrderId && (
-                      <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
-                        <span className="text-slate-500">
-                          Razorpay Order ID
-                        </span>
+                    {[
+                      ["PayU Transaction ID", shipmentDetails.payuTxnId],
+                      ["PayU Payment ID", shipmentDetails.payuPaymentId],
+                      ["PayU Refund Request ID", shipmentDetails.payuRefundId],
+                      // Purane (Razorpay wale) orders
+                      ["Razorpay Payment ID", shipmentDetails.razorpayPaymentId],
+                    ]
+                      .filter(([, value]) => value)
+                      .map(([label, value]) => (
+                        <div key={label} className="flex flex-col gap-1 sm:flex-row sm:justify-between">
+                          <span className="text-slate-500">{label}</span>
 
-                        <span className="break-all font-mono text-slate-700">
-                          {shipmentDetails.razorpayOrderId}
-                        </span>
-                      </div>
-                    )}
-
-                    {shipmentDetails.razorpayPaymentId && (
-                      <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
-                        <span className="text-slate-500">
-                          Razorpay Payment ID
-                        </span>
-
-                        <span className="break-all font-mono text-slate-700">
-                          {shipmentDetails.razorpayPaymentId}
-                        </span>
-                      </div>
-                    )}
+                          <span className="break-all font-mono text-slate-700">
+                            {value}
+                          </span>
+                        </div>
+                      ))}
                   </div>
                 </div>
               )}

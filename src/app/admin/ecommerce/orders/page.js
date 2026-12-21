@@ -15,6 +15,9 @@ import {
 import axios from "axios";
 import { toast } from "sonner";
 
+// Kuch env files mein trailing slash hota hai; "//api" na bane isliye hatao
+const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/+$/, "");
+
 export default function OrdersPage() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,6 +43,7 @@ export default function OrdersPage() {
   const [awbcode, setawbCode] = useState("");
   const [orderId, setOrderId] = useState("");
   const [syncLoading, setSyncLoading] = useState(false);
+  const [bulkLoading, setBulkLoading] = useState(null); // "payment" | "shipping"
 
   function Token() {
     return sessionStorage.getItem("pm_admin_token");
@@ -64,7 +68,7 @@ export default function OrdersPage() {
       try {
         setLoading(true);
 
-        const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+        const baseUrl = BASE_URL;
 
         let url;
 
@@ -183,100 +187,103 @@ export default function OrdersPage() {
     setawbCode("");
   };
 
+  const adminPost = (path, body = {}) =>
+    axios.post(`${BASE_URL}${path}`, body, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${Token()}`,
+      },
+    });
+
+  const errMsg = (err, fallback) =>
+    err?.response?.data?.message || err?.message || fallback;
+
+  // Shiprocket panel mein bana shipment is order se jodo (AWB se)
   const handleSync = async (e) => {
     e.preventDefault();
 
-    if (!orderId.trim() || !awbcode.trim()) {
+    const input = orderId.trim().replace(/^#/, "");
+    const awb = awbcode.trim();
+    if (!input || !awb) return;
+
+    // Table mein order number dikhta hai; backend ko DB id chahiye
+    const match = orders.find(
+      (o) => String(o.orderNumber).toLowerCase() === input.toLowerCase()
+    );
+    const id = match?.id ?? (/^\d+$/.test(input) ? Number(input) : null);
+
+    if (!id) {
+      toast.error("Order not found on this page. Enter the order ID or a visible order number.");
       return;
     }
 
     try {
       setSyncLoading(true);
+      const { data } = await adminPost(`/api/shipping/sync-awb/${id}`, { awbCode: awb });
 
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-
-      const response = await axios.post(
-        `${baseUrl}/api/velocity/sync-awb/${orderId}`,
-        {
-          awbCode: awbcode,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${Token()}`,
-          },
-        }
-      );
-
-      if (response.data.success) {
-        setSyncStatus(false);
-        setOrderId("");
-        setawbCode("");
-        window.location.reload();
-        return
-      }
-
-      toast.error("Failed to Sync");
+      toast.success(data.message || "Order synced from Shiprocket");
+      setSyncStatus(false);
+      setOrderId("");
+      setawbCode("");
+      setTimeout(() => window.location.reload(), 900);
     } catch (err) {
-      console.error("Error:", err);
+      toast.error(errMsg(err, "Could not sync AWB"));
     } finally {
       setSyncLoading(false);
     }
   };
 
+  // Saare chalte Shiprocket shipments ka status refresh
   const handleSyncAll = async (e) => {
+    e.preventDefault();
+    if (bulkLoading) return;
+
     try {
-      e.preventDefault();
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-      const response = await axios.post(
-        `${baseUrl}/api/velocity/sync-all`,
-        {},
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${Token()}`
-          }
-        }
-      )
+      setBulkLoading("shipping");
+      const { data } = await adminPost("/api/shipping/sync-all");
+      const updated = data.updated?.length || 0;
+      const failed = data.failed?.length || 0;
 
-      if (response.data.success) {
-        window.location.reload();
-        return
+      if (failed) {
+        toast.warning(`Shiprocket sync: ${updated} updated, ${failed} failed`);
+      } else {
+        toast.success(`Shiprocket sync: ${updated} shipment(s) updated`);
       }
-
-      toast.error("Failed to Sync");
+      if (updated) setTimeout(() => window.location.reload(), 1200);
+    } catch (err) {
+      toast.error(errMsg(err, "Could not sync shipments"));
+    } finally {
+      setBulkLoading(null);
     }
-    catch (err) {
-      console.error("Error:", err.message);
-    }
-  }
+  };
 
+  // Saare pending PayU orders ka payment status PayU se check
   const handleSyncPayment = async (e) => {
+    e.preventDefault();
+    if (bulkLoading) return;
+
     try {
-      e.preventDefault();
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-      const response = await axios.post(
-        `${baseUrl}/api/payment/sync-all-pending`,
-        {},
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${sessionStorage.getItem("pm_admin_token")}`
-          }
-        }
-      )
+      setBulkLoading("payment");
+      const { data } = await adminPost("/api/payment/sync-all-pending");
+      const r = data.results || {};
+      const paid = r.updated?.length || 0;
+      const failed = r.failed?.length || 0;
+      const pending = r.stillPending?.length || 0;
+      const errors = r.errors?.length || 0;
 
-      if (response.data.success) {
-        window.location.reload();
-        return
+      if (!r.total) {
+        toast.info("No pending PayU orders to check");
+      } else {
+        const msg = `PayU: ${paid} paid, ${failed} failed, ${pending} still pending${errors ? `, ${errors} error(s)` : ""}`;
+        errors ? toast.warning(msg) : toast.success(msg);
       }
-
-      toast.error("Failed to Sync");
+      if (paid || failed) setTimeout(() => window.location.reload(), 1200);
+    } catch (err) {
+      toast.error(errMsg(err, "Could not sync payments"));
+    } finally {
+      setBulkLoading(null);
     }
-    catch (err) {
-      console.error("Error:", err.message)
-    }
-  }
+  };
 
   return (
     <div className="w-full space-y-4 sm:space-y-5">
@@ -295,10 +302,11 @@ export default function OrdersPage() {
           <button
             type="button"
             onClick={handleSyncPayment}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98]"
+            disabled={!!bulkLoading}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <RefreshCw size={17} />
-            Sync Payment
+            <RefreshCw size={17} className={bulkLoading === "payment" ? "animate-spin" : ""} />
+            Sync PayU Payments
           </button>
 
           <button
@@ -313,10 +321,11 @@ export default function OrdersPage() {
           <button
             type="button"
             onClick={handleSyncAll}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98]"
+            disabled={!!bulkLoading}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <RefreshCw size={17} />
-            Sync All
+            <RefreshCw size={17} className={bulkLoading === "shipping" ? "animate-spin" : ""} />
+            Sync Shiprocket
           </button>
         </div>
       </div>
@@ -534,7 +543,7 @@ export default function OrdersPage() {
                 </h2>
 
                 <p className="mt-0.5 text-sm text-slate-500">
-                  Update shipment tracking information.
+                  Link a shipment created on the Shiprocket panel to this order.
                 </p>
               </div>
 
@@ -555,7 +564,7 @@ export default function OrdersPage() {
                     htmlFor="sync-order-id"
                     className="mb-2 block text-sm font-medium text-slate-700"
                   >
-                    Order ID
+                    Order number or ID
                   </label>
 
                   <input
@@ -563,7 +572,7 @@ export default function OrdersPage() {
                     type="text"
                     value={orderId}
                     onChange={(e) => setOrderId(e.target.value)}
-                    placeholder="Enter order ID"
+                    placeholder="e.g. ORD-1234 or 57"
                     disabled={syncLoading}
                     className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
                   />
@@ -582,7 +591,7 @@ export default function OrdersPage() {
                     type="text"
                     value={awbcode}
                     onChange={(e) => setawbCode(e.target.value)}
-                    placeholder="Enter AWB code"
+                    placeholder="Shiprocket AWB code"
                     disabled={syncLoading}
                     className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
                   />

@@ -7,8 +7,57 @@ import {
     MapPin,
     CreditCard,
     ShoppingBag,
-    Ticket
+    Ticket,
+    RefreshCw,
 } from "lucide-react";
+import { useState } from "react";
+import axios from "axios";
+import { toast } from "sonner";
+
+// PayU se is order ka payment status dobara check (customer ne pay kiya par order pending reh gaya)
+function CheckPaymentButton({ orderId }) {
+    const [loading, setLoading] = useState(false);
+
+    const handleCheck = async () => {
+        try {
+            setLoading(true);
+            const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/+$/, "");
+            const { data } = await axios.post(
+                `${baseUrl}/api/payment/sync/${orderId}`,
+                {},
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${sessionStorage.getItem("pm_admin_token")}`,
+                    },
+                }
+            );
+
+            if (data.payuStatus === "success" || data.message === "Already paid") {
+                toast.success("Payment received — order confirmed");
+                setTimeout(() => window.location.reload(), 900);
+            } else {
+                toast.info(data.message || `PayU status: ${data.payuStatus}`);
+            }
+        } catch (err) {
+            toast.error(err?.response?.data?.message || "Could not check payment");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <button
+            type="button"
+            onClick={handleCheck}
+            disabled={loading}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+        >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Check payment with PayU
+        </button>
+    );
+}
 
 export default function OrderDetailModal({
     open,
@@ -161,6 +210,12 @@ export default function OrderDetailModal({
                                     {order.paymentStatus}
                                 </p>
                             )}
+
+                            {order.payuTxnId &&
+                                ["pending", "failed"].includes(order.paymentStatus) &&
+                                order.status !== "cancelled" && (
+                                    <CheckPaymentButton orderId={order.id} />
+                                )}
                         </div>
 
                         {order.couponCode && <div className="rounded-lg border p-4">

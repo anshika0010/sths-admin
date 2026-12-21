@@ -194,10 +194,14 @@ export const createProductFormData = (productData) => {
     return formData;
 };
 
-export const getProduct = async (page, limit) => {
+// brandId: optional — a brand id, or "none" for products without a brand
+export const getProduct = async (page, limit, brandId) => {
     try {
+        const brandQuery = brandId
+            ? `&brandId=${encodeURIComponent(brandId)}`
+            : "";
         const response = await axios.get(
-            `${API_URL}dashboard/all?page=${page}&limit=${limit}`,
+            `${API_URL}dashboard/all?page=${page}&limit=${limit}${brandQuery}`,
             {
                 headers: {
                     ...getAuthHeaders(),
@@ -338,10 +342,13 @@ export const createProduct = async (
     }
 };
 
-export const searchProduct = async (product) => {
+export const searchProduct = async (product, page = 1, limit = 20, brandId) => {
     try {
+        const brandQuery = brandId
+            ? `&brandId=${encodeURIComponent(brandId)}`
+            : "";
         const response = await axios.get(
-            `${API_URL}search?q=${encodeURIComponent(product)}&all=true`,
+            `${API_URL}search?q=${encodeURIComponent(product)}&all=true&page=${page}&limit=${limit}${brandQuery}`,
             {
                 headers: {
                     ...getAuthHeaders(),
