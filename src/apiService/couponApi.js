@@ -7,7 +7,7 @@ export const getCoupon = async () => {
             {
                 headers:{
                     "Content-Type":"application/json",
-                    Authorization:`Bearer ${sessionStorage.getItem("pm_admin_token")}`
+                    Authorization:`Bearer ${sessionStorage.getItem("shaktitools_admin_token")}`
                 }
             }
         );
@@ -40,7 +40,7 @@ export const createCoupon = async (couponData) => {
             {
                 headers:{
                     "Content-Type": "application/json",
-                    Authorization:`Bearer ${sessionStorage.getItem("pm_admin_token")}`
+                    Authorization:`Bearer ${sessionStorage.getItem("shaktitools_admin_token")}`
                 }
             }
         );
@@ -74,7 +74,7 @@ export const updateCoupon = async (id, couponData) => {
             {
                 headers:{
                     "Content-Type": "application/json",
-                    Authorization:`Bearer ${sessionStorage.getItem("pm_admin_token")}`
+                    Authorization:`Bearer ${sessionStorage.getItem("shaktitools_admin_token")}`
                 }
             }
         );
@@ -106,7 +106,7 @@ export const deleteCoupon = async (id) => {
             {
                 headers:{
                     "Content-Type":"application/json",
-                    Authorization:`Bearer ${sessionStorage.getItem("pm_admin_token")}`
+                    Authorization:`Bearer ${sessionStorage.getItem("shaktitools_admin_token")}`
                 }
             }
         );

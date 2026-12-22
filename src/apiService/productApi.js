@@ -5,7 +5,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 function getAuthHeaders() {
     const token =
         typeof window !== "undefined"
-            ? sessionStorage.getItem("pm_admin_token")
+            ? sessionStorage.getItem("shaktitools_admin_token")
             : null;
 
     return token

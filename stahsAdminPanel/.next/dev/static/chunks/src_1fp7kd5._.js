@@ -128,7 +128,7 @@ function PaymentLiveFeed() {
     const seenRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRef"])(new Set());
     const poll = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useCallback"])({
         "PaymentLiveFeed.useCallback[poll]": async ()=>{
-            const token = sessionStorage.getItem("pm_admin_token");
+            const token = sessionStorage.getItem("shaktitools_admin_token");
             if (!token || !BASE_URL) return;
             const params = sinceRef.current ? `?since=${encodeURIComponent(sinceRef.current)}` : "";
             const res = await fetch(`${BASE_URL}/api/payment/admin/events${params}`, {
@@ -598,7 +598,7 @@ function Sidebar({ open, onClose }) {
                                 className: "flex items-center justify-center w-full",
                                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$image$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
                                     src: "/shaktit&h.webp",
-                                    alt: "C2C Supplement",
+                                    alt: "Shakti Tools and Hardware",
                                     width: 180,
                                     height: 60,
                                     priority: true,

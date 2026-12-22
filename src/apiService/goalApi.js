@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API_URL = process.env.NEXT_PUBLIC_BASE_URL;
-const token = sessionStorage.getItem("pm_admin_token");
+const token = sessionStorage.getItem("shaktitools_admin_token");
 
 export const getGoals = async () => {
     try {

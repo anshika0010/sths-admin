@@ -147,7 +147,7 @@ export default function OrderTable({
       data,
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("pm_admin_token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("shaktitools_admin_token")}`,
       },
     }).then((r) => r.data);
 

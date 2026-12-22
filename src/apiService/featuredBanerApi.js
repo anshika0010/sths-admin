@@ -7,7 +7,7 @@ export const getFeaturedBanner = async () => {
             {
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${sessionStorage.getItem("pm_admin_token")}`
+                    Authorization: `Bearer ${sessionStorage.getItem("shaktitools_admin_token")}`
                 }
             }
         );
@@ -40,7 +40,7 @@ export const createFeaturedBanner = async (featuredBannerData) => {
             {
                 headers: {
                     "Content-Type": "multipart/form-data",
-                    Authorization: `Bearer ${sessionStorage.getItem("pm_admin_token")}`
+                    Authorization: `Bearer ${sessionStorage.getItem("shaktitools_admin_token")}`
                 }
             }
         );
@@ -74,7 +74,7 @@ export const updateFeaturedBanner = async (id, featuredBannerData) => {
             {
                 headers: {
                     "Content-Type": "multipart/form-data",
-                    Authorization: `Bearer ${sessionStorage.getItem("pm_admin_token")}`
+                    Authorization: `Bearer ${sessionStorage.getItem("shaktitools_admin_token")}`
                 }
             }
         );
@@ -106,7 +106,7 @@ export const deleteFeaturedBanner = async (id) => {
             {
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${sessionStorage.getItem("pm_admin_token")}`
+                    Authorization: `Bearer ${sessionStorage.getItem("shaktitools_admin_token")}`
                 }
             }
         );

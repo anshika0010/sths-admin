@@ -11,7 +11,7 @@ import TableSkeleton from "@/app/components/ui/TableSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function getToken() {
-  return sessionStorage.getItem("pm_admin_token");
+  return sessionStorage.getItem("shaktitools_admin_token");
 }
 
 export default function CustomersPage() {

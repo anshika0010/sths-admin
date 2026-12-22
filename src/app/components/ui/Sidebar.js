@@ -187,7 +187,7 @@ export default function Sidebar({ open, onClose }) {
           >
             <Image
               src="/shaktit&h.webp"
-              alt="C2C Supplement"
+              alt="Shakti Tools and Hardware"
               width={180}
               height={60}
               priority

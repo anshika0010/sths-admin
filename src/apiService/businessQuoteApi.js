@@ -8,7 +8,7 @@ const API_URL = (process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/+$/, "");
 const authHeaders = () => ({
     "Content-Type": "application/json",
     Authorization: `Bearer ${
-        typeof window !== "undefined" ? sessionStorage.getItem("pm_admin_token") : ""
+        typeof window !== "undefined" ? sessionStorage.getItem("shaktitools_admin_token") : ""
     }`,
 });
 

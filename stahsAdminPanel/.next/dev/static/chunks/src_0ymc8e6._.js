@@ -240,8 +240,8 @@ __turbopack_context__.s([
     "saveSession",
     ()=>saveSession
 ]);
-const TOKEN_KEY = "pm_admin_token";
-const USER_KEY = "pm_admin_user";
+const TOKEN_KEY = "shaktitools_admin_token";
+const USER_KEY = "shaktitools_admin_user";
 function saveSession(token, user) {
     if ("TURBOPACK compile-time falsy", 0) //TURBOPACK unreachable
     ;

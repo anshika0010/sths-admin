@@ -35,7 +35,7 @@ function DashboardPage() {
     const [dashboardData, setDashboardData] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     const [products, setProducts] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])([]);
     const [loading, setLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(true);
-    const token = sessionStorage.getItem("pm_admin_token");
+    const token = sessionStorage.getItem("shaktitools_admin_token");
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "DashboardPage.useEffect": ()=>{
             async function fetchDashboard() {
@@ -65,7 +65,7 @@ function DashboardPage() {
             ({
                 "DashboardPage.useEffect": async ()=>{
                     try {
-                        const token = sessionStorage.getItem("pm_admin_token");
+                        const token = sessionStorage.getItem("shaktitools_admin_token");
                         const response = await __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$axios$2f$lib$2f$axios$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].get(`${("TURBOPACK compile-time value", "http://localhost:5000")}/api/products/top-selling`, {
                             headers: {
                                 "Content-Type": "application/json",
@@ -3086,41 +3086,41 @@ const customerSplitData = [
 ];
 const stockReportData = [
     {
-        id: "sku-raw-whey",
-        name: "Raw Whey Isolate 2kg",
-        sku: "PWN-2481",
+        id: "sku-drill",
+        name: "Bosch GSB 500W Impact Drill",
+        sku: "BSH-2481",
         price: "\u20B94,499",
         stock: 0,
         status: "out"
     },
     {
-        id: "sku-creatine",
-        name: "Creatine Monohydrate 300g",
-        sku: "CRM-1187",
+        id: "sku-grinder",
+        name: "Angle Grinder 850W",
+        sku: "AGR-1187",
         price: "\u20B91,199",
         stock: 6,
         status: "low"
     },
     {
-        id: "sku-fatburner",
-        name: "Thermogenic Fat Burner",
-        sku: "TFB-3390",
+        id: "sku-toolkit",
+        name: "108-Piece Hand Tool Kit",
+        sku: "HTK-3390",
         price: "\u20B91,899",
         stock: 42,
         status: "high"
     },
     {
-        id: "sku-preworkout",
-        name: "Pre-Workout Nitro Blast",
-        sku: "PWN-5521",
+        id: "sku-measuring-tape",
+        name: "Stanley 5m Measuring Tape",
+        sku: "STM-5521",
         price: "\u20B91,699",
         stock: 9,
         status: "low"
     },
     {
-        id: "sku-bcaa",
-        name: "BCAA 2:1:1 400g",
-        sku: "BCA-7742",
+        id: "sku-screwdriver",
+        name: "Screwdriver Set 12 pcs",
+        sku: "SDS-7742",
         price: "\u20B91,099",
         stock: 55,
         status: "high"
@@ -3128,45 +3128,45 @@ const stockReportData = [
 ];
 const topProductsData = [
     {
-        id: "top-preworkout",
-        name: "Pre-Workout Nitro Blast",
-        sku: "#PWN2481",
+        id: "top-measuring-tape",
+        name: "Stanley 5m Measuring Tape",
+        sku: "#STM2481",
         price: "\u20B91,699",
         discount: 15,
         sold: 300,
         orders: 70
     },
     {
-        id: "top-whey",
-        name: "Whey Protein Gold 2kg",
-        sku: "#WPG2148",
+        id: "top-drill",
+        name: "Bosch GSB 500W Impact Drill",
+        sku: "#BSH2148",
         price: "\u20B94,299",
         discount: null,
         sold: 260,
         orders: 65
     },
     {
-        id: "top-fatburner",
-        name: "Thermogenic Fat Burner",
-        sku: "#TFB3390",
+        id: "top-toolkit",
+        name: "108-Piece Hand Tool Kit",
+        sku: "#HTK3390",
         price: "\u20B91,899",
         discount: 10,
         sold: 210,
         orders: 58
     },
     {
-        id: "top-creatine",
-        name: "Creatine Monohydrate 300g",
-        sku: "#CRM1187",
+        id: "top-grinder",
+        name: "Angle Grinder 850W",
+        sku: "#AGR1187",
         price: "\u20B91,199",
         discount: 5,
         sold: 190,
         orders: 50
     },
     {
-        id: "top-massgainer",
-        name: "Mass Gainer 3kg",
-        sku: "#MSG5521",
+        id: "top-saw",
+        name: "Circular Saw 1200W",
+        sku: "#CSW5521",
         price: "\u20B93,499",
         discount: null,
         sold: 140,

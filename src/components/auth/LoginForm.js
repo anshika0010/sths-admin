@@ -83,7 +83,7 @@ export function LoginForm() {
             src="/shaktit&h.webp"
             width={150}
             height={150}
-            alt="C2C Logo"
+            alt="Shakti Tools and Hardware Logo"
           />
 
           <p className="mt-1 text-sm text-muted-foreground">
@@ -127,7 +127,7 @@ export function LoginForm() {
                 autoComplete="email"
                 autoFocus
                 required
-                placeholder="admin@promolecules.com"
+                placeholder="admin@shaktitoolsandhardwarestore.com"
                 className="pl-10"
                 value={form.email}
                 onChange={handleChange}
@@ -228,7 +228,7 @@ export function LoginForm() {
         </form>
 
         <div className="mt-8 border-t pt-5 text-center text-xs text-muted-foreground">
-          Secure Admin Access • C2C Supplement™
+          Secure Admin Access • Shakti Tools and Hardware
         </div>
 
       </CardContent>

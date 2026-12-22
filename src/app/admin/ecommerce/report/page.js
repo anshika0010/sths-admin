@@ -72,7 +72,7 @@ export default function Report() {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        const token = sessionStorage.getItem("pm_admin_token");
+        const token = sessionStorage.getItem("shaktitools_admin_token");
         let cancelled = false;
 
         (async () => {

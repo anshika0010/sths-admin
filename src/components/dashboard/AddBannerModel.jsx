@@ -301,7 +301,7 @@ export default function AddBannerModal({
     setSubmitting(true);
 
     try {
-      const token = sessionStorage.getItem("pm_admin_token");
+      const token = sessionStorage.getItem("shaktitools_admin_token");
 
       const formData = new FormData();
 

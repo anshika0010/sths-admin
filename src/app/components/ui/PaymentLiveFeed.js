@@ -43,7 +43,7 @@ export default function PaymentLiveFeed() {
   const seenRef = useRef(new Set());
 
   const poll = useCallback(async () => {
-    const token = sessionStorage.getItem("pm_admin_token");
+    const token = sessionStorage.getItem("shaktitools_admin_token");
     if (!token || !BASE_URL) return;
 
     const params = sinceRef.current ? `?since=${encodeURIComponent(sinceRef.current)}` : "";

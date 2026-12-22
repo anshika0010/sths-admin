@@ -1333,7 +1333,7 @@ export default function CategoriesPage() {
                           e.target.value
                         )
                       }
-                      placeholder="e.g. Pre-Workout"
+                      placeholder="e.g. Power Tools"
                       disabled={saving}
                     />
                   </div>
@@ -1353,7 +1353,7 @@ export default function CategoriesPage() {
                           })
                         )
                       }
-                      placeholder="pre-workout"
+                      placeholder="power-tools"
                       disabled={saving}
                     />
 
@@ -1593,7 +1593,7 @@ export default function CategoriesPage() {
                             e.target.value
                           )
                         }
-                        placeholder="Best Pre-Workout Supplements | Your Store"
+                        placeholder="Best Power Tools &amp; Hardware | Shakti Tools and Hardware Store"
                         disabled={saving}
                         maxLength={60}
                       />

@@ -1,5 +1,5 @@
-const TOKEN_KEY = "pm_admin_token";
-const USER_KEY = "pm_admin_user";
+const TOKEN_KEY = "shaktitools_admin_token";
+const USER_KEY = "shaktitools_admin_user";
 
 export function saveSession(token, user) {
   if (typeof window === "undefined") return;

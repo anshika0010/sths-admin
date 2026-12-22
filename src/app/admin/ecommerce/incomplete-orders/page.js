@@ -27,7 +27,7 @@ export default function OrdersPage() {
     const [totalOrders, setTotalOrders] = useState(0);
 
     function Token() {
-        return sessionStorage.getItem("pm_admin_token");
+        return sessionStorage.getItem("shaktitools_admin_token");
     }
 
     useEffect(() => {

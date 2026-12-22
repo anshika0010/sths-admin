@@ -16,7 +16,7 @@ export default function Banners (){
   const [activeFace, setActiveFace] = useState({});
 
   const authHeaders = () => {
-    const token = sessionStorage.getItem("pm_admin_token");
+    const token = sessionStorage.getItem("shaktitools_admin_token");
     return { Authorization: `Bearer ${token}` };
   };
 

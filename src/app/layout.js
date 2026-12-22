@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "C2C Supplement Admin page",
-  description: "One of the Best Supplement Provider",
+  title: "Shakti Tools and Hardware Admin Page",
+  description: "Shakti Tools and Hardware Store — admin panel",
 };
 
 export default function RootLayout({ children }) {

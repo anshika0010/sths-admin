@@ -846,7 +846,7 @@ export default function BlogsPage() {
                                     handleInputChange("metaTitle", e.target.value)
                                 }
                                 maxLength={60}
-                                placeholder="How Creatine Works - Complete Guide"
+                                placeholder="How to Choose the Right Drill Machine - Complete Guide"
                                 className="h-11"
                             />
                         </div>
@@ -866,7 +866,7 @@ export default function BlogsPage() {
                                 }
                                 maxLength={160}
                                 rows={4}
-                                placeholder="Learn everything about creatine benefits..."
+                                placeholder="Learn how to pick the right drill for wood, metal and concrete..."
                                 className="resize-y"
                             />
                         </div>
@@ -880,7 +880,7 @@ export default function BlogsPage() {
                                     onChange={(e) =>
                                         handleSeoChange("canonical", e.target.value)
                                     }
-                                    placeholder="https://example.com/blog/how-creatine-works"
+                                    placeholder="https://www.shaktitoolsandhardwarestore.com/blog/how-to-choose-a-drill-machine"
                                     className="h-11"
                                 />
                             </div>
@@ -1131,7 +1131,7 @@ export default function BlogsPage() {
                                 slug: generateSlug(title),
                             }));
                         }}
-                        placeholder="How Creatine Works"
+                        placeholder="How to Choose the Right Drill Machine"
                         className="h-11 text-sm sm:text-base"
                     />
                 </div>
@@ -1148,13 +1148,13 @@ export default function BlogsPage() {
                         onChange={(e) =>
                             handleInputChange("slug", e.target.value)
                         }
-                        placeholder="how-creatine-works"
+                        placeholder="how-to-choose-a-drill-machine"
                         className="h-11 text-sm sm:text-base"
                     />
 
                     <p className="text-xs text-muted-foreground">
                         Used in the blog URL, for example:
-                        /blog/how-creatine-works
+                        /blog/how-to-choose-a-drill-machine
                     </p>
                 </div>
 

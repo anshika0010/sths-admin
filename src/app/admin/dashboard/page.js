@@ -21,7 +21,7 @@ export default function DashboardPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const token = sessionStorage.getItem("pm_admin_token");
+  const token = sessionStorage.getItem("shaktitools_admin_token");
 
   useEffect(() => {
     async function fetchDashboard() {
@@ -56,7 +56,7 @@ export default function DashboardPage() {
     ; (
       async () => {
         try {
-          const token = sessionStorage.getItem("pm_admin_token");
+          const token = sessionStorage.getItem("shaktitools_admin_token");
           const response = await axios.get(
             `${process.env.NEXT_PUBLIC_BASE_URL}/api/products/top-selling`,
             {

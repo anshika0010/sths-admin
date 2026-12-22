@@ -5,7 +5,7 @@ import axios from "axios";
 const API_URL = process.env.NEXT_PUBLIC_API_BASE;
 
 function getAuthHeaders() {
-  const token = typeof window !== "undefined" ? sessionStorage.getItem("pm_admin_token") : null;
+  const token = typeof window !== "undefined" ? sessionStorage.getItem("shaktitools_admin_token") : null;
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
@@ -319,7 +319,7 @@ const handleDeletePage = async (pageKey, e) => {
                         value={formData.keywords}
                         onChange={handleChange}
                         className="input"
-                        placeholder="protein, whey, supplements"
+                        placeholder="power tools, hand tools, hardware"
                       />
                     </Field>
 

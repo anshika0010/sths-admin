@@ -4391,7 +4391,7 @@ function cancelCloseForm() {
                                   };
                                 });
                               }}
-                              placeholder="e.g. Protein"
+                              placeholder="e.g. Power Tools"
                               className="h-11 bg-background"
                             />
                           </div>
@@ -4451,7 +4451,7 @@ function cancelCloseForm() {
                                   return { ...previous, tags };
                                 });
                               }}
-                              placeholder="protein"
+                              placeholder="power-tools"
                               className="h-11 bg-background"
                             />
                           </div>
