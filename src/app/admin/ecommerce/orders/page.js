@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import OrderTable from "@/app/components/ui/OrderTable";
 import OrderEditForm from "@/app/components/ui/OrderEditForm";
 import TableSkeleton from "@/app/components/ui/TableSkeleton";
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
+import { PAYMENT_UPDATE_EVENT } from "@/app/components/ui/PaymentLiveFeed";
 
 // Kuch env files mein trailing slash hota hai; "//api" na bane isliye hatao
 const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/+$/, "");
@@ -45,6 +46,18 @@ export default function OrdersPage() {
   const [syncLoading, setSyncLoading] = useState(false);
   const [bulkLoading, setBulkLoading] = useState(null); // "payment" | "shipping"
 
+  // Live payment (Topbar bell) aane par list chupchaap refresh — skeleton nahi
+  const [reloadKey, setReloadKey] = useState(0);
+  const silentReload = useRef(false);
+  useEffect(() => {
+    const onPayment = () => {
+      silentReload.current = true;
+      setReloadKey((k) => k + 1);
+    };
+    window.addEventListener(PAYMENT_UPDATE_EVENT, onPayment);
+    return () => window.removeEventListener(PAYMENT_UPDATE_EVENT, onPayment);
+  }, []);
+
   function Token() {
     return sessionStorage.getItem("pm_admin_token");
   }
@@ -65,8 +78,10 @@ export default function OrdersPage() {
 
   useEffect(() => {
     async function fetchOrders() {
+      const silent = silentReload.current;
+      silentReload.current = false;
       try {
-        setLoading(true);
+        if (!silent) setLoading(true);
 
         const baseUrl = BASE_URL;
 
@@ -112,6 +127,7 @@ export default function OrdersPage() {
         }
       } catch (err) {
         console.error("Failed to fetch orders:", err);
+        if (silent) return; // live refresh fail ho to purani list rehne do
         setOrders([]);
         setTotalPages(1);
         setTotalOrders(0);
@@ -121,7 +137,7 @@ export default function OrdersPage() {
     }
 
     fetchOrders();
-  }, [page, limit, debouncedSearch]);
+  }, [page, limit, debouncedSearch, reloadKey]);
 
   function handleEditClick(order) {
     setEditingOrder(order);

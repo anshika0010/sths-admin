@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/context/AuthProvider";
+import PaymentLiveFeed from "@/app/components/ui/PaymentLiveFeed";
 
 import {
   DropdownMenu,
@@ -50,6 +51,8 @@ export default function Topbar({ onMenuClick }) {
       </div>
 
       {/* Right */}
+      <div className="flex items-center gap-1 sm:gap-2">
+      <PaymentLiveFeed />
       <DropdownMenu>
         <DropdownMenuTrigger
           className="
@@ -105,6 +108,7 @@ export default function Topbar({ onMenuClick }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      </div>
     </header>
   );
 }
