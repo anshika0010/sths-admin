@@ -1,10 +1,8 @@
 "use client"
 
-import { AlertTriangle } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -34,8 +32,76 @@ export default function StockReport({ items }) {
       </CardHeader>
 
       <CardContent className="p-0">
-  <ScrollArea className="w-full">
-    <Table className="min-w-[700px]">
+        <div className="space-y-3 p-3 md:hidden">
+          {items.map((item) => {
+            const status = STATUS_CONFIG[item.status];
+
+            return (
+              <article
+                key={item.id}
+                className="space-y-3 rounded-lg border border-border p-3"
+              >
+                <div className="flex min-w-0 items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <Avatar className="h-9 w-9 shrink-0 border border-border/60">
+                      <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                        {initials(item.orderNumber || "")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="break-all text-sm font-medium text-foreground">
+                        {item.orderNumber}
+                      </p>
+                      <p className="text-xs text-muted-foreground">#{item.id}</p>
+                    </div>
+                  </div>
+                  <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+                    ₹{Number(item.totalAmount || 0).toLocaleString("en-IN")}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                  <p className="min-w-0 break-words text-sm text-muted-foreground">
+                    {item.user?.name || "N/A"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {item.createdAt
+                      ? new Date(item.createdAt).toLocaleDateString("en-IN", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : "N/A"}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <Badge
+                    variant={status?.badge || "secondary"}
+                    className="whitespace-nowrap text-[10px]"
+                  >
+                    {status?.label || item.status}
+                  </Badge>
+                  <Badge
+                    className={`whitespace-nowrap text-[10px] ${
+                      item.paymentStatus === "paid"
+                        ? "bg-green-100 text-green-700 hover:bg-green-100"
+                        : item.paymentStatus === "partial_paid"
+                          ? "bg-amber-100 text-amber-700 hover:bg-amber-100"
+                          : "bg-red-100 text-red-700 hover:bg-red-100"
+                    }`}
+                  >
+                    {item.paymentStatus}
+                  </Badge>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block">
+          <ScrollArea className="w-full">
+            <Table className="min-w-[700px]">
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead className="pl-6">Order Id</TableHead>
@@ -121,9 +187,10 @@ export default function StockReport({ items }) {
           );
         })}
       </TableBody>
-    </Table>
-  </ScrollArea>
-</CardContent>
+            </Table>
+          </ScrollArea>
+        </div>
+      </CardContent>
     </Card>
   );
 }

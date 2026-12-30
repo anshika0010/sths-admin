@@ -4,151 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import {
-  LayoutDashboard,
-  ChartNoAxesCombined,
-  Box,
-  Package,
-  Ticket,
-  User,
-  Image as ImageIcon,
-  X,
-  ShoppingCart,
-  Tags,
-  BookOpen,
-  LayoutGrid,
-  Target,
-  SlidersHorizontal,
-  Mail,
-  FileSpreadsheet,
-  Settings,
-} from "lucide-react";
+import { X } from "lucide-react";
+import { navGroups } from "./admin-navigation";
 
-const navGroups = [
-  {
-    label: "Overview",
-    items: [
-      {
-        label: "Dashboard",
-        href: "/admin/dashboard",
-        icon: LayoutDashboard,
-      },
-      {
-        label: "Report",
-        href: "/admin/ecommerce/report",
-        icon: ChartNoAxesCombined,
-      },
-    ],
-  },
-  {
-    label: "Sales",
-    items: [
-      {
-        label: "Orders",
-        href: "/admin/ecommerce/orders",
-        icon: Box,
-      },
-      {
-        label: "Incomplete Orders",
-        href: "/admin/ecommerce/incomplete-orders",
-        icon: ShoppingCart,
-      },
-      {
-        label: "Customers",
-        href: "/admin/ecommerce/customers",
-        icon: User,
-      },
-      {
-        label: "Contacts",
-        href: "/admin/ecommerce/contacts",
-        icon: Mail,
-      },
-      {
-        label: "Business Quotes",
-        href: "/admin/ecommerce/business-quotes",
-        icon: FileSpreadsheet,
-      },
-    ],
-  },
-  {
-    label: "Catalog",
-    items: [
-      {
-        label: "Products",
-        href: "/admin/ecommerce/products",
-        icon: Package,
-      },
-      {
-        label: "Coupons",
-        href: "/admin/ecommerce/coupons",
-        icon: Ticket,
-      },
-      {
-        label: "Banners",
-        href: "/admin/ecommerce/banners",
-        icon: ImageIcon,
-      },
-      ,
-      {
-        label: "Featured Banner",
-        href: "/admin/ecommerce/featuredBanner",
-        icon: ImageIcon,
-      },
-      {
-        label:"Brand",
-        href: "/admin/ecommerce/brands",
-        icon: Tags,
-      },
-      {
-        label:"Blogs",
-        href: "/admin/ecommerce/blogs",
-        icon: BookOpen,
-      },
-      {
-        label:"Category",
-        href: "/admin/ecommerce/category",
-        icon: LayoutGrid,
-      },
-      {
-        label:"Goal",
-        href: "/admin/ecommerce/goal",
-        icon: Target,
-      },
-      {
-        label:"Attributes",
-        href: "/admin/ecommerce/attribute",
-        icon: SlidersHorizontal ,
-      },
-       {
-        label:"PageSeo",
-        href: "/admin/ecommerce/pageseo",
-        icon: SlidersHorizontal ,
-      },
-      {
-        label:"Review",
-        href: "/admin/ecommerce/review",
-        icon: SlidersHorizontal ,
-      },
-      {
-        label:"Offers",
-        href: "/admin/ecommerce/offers",
-        icon: SlidersHorizontal ,
-      }
-    ],
-  },
-  {
-    label: "Settings",
-    items: [
-      {
-        label: "Store Settings",
-        href: "/admin/ecommerce/settings",
-        icon: Settings,
-      },
-    ],
-  },
-];
-
-export default function Sidebar({ open, onClose }) {
+export default function Sidebar({ open, onClose, collapsed = false }) {
   const pathname = usePathname();
 
   function handleNavigation() {
@@ -162,7 +21,7 @@ export default function Sidebar({ open, onClose }) {
           type="button"
           aria-label="Close sidebar"
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
         />
       )}
 
@@ -170,28 +29,32 @@ export default function Sidebar({ open, onClose }) {
         className={`
           fixed inset-y-0 left-0 z-50
           flex w-72 flex-col
-          border-r border-slate-200
-          bg-white text-slate-700
+          border-r border-border
+          bg-card text-foreground
           shadow-xl shadow-slate-900/10
           transition-transform duration-300 ease-in-out
-          lg:static lg:z-auto lg:w-64
-          lg:translate-x-0 lg:shadow-none
+          lg:static lg:z-auto lg:translate-x-0
+          ${collapsed ? "lg:w-[4.5rem]" : "lg:w-64"}
           ${open ? "translate-x-0" : "-translate-x-full"}
         `}
       >
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-5">
+        <div className={`flex h-16 shrink-0 items-center justify-between border-b border-border px-5 ${collapsed ? "lg:justify-center lg:px-2" : ""}`}>
           <Link
             href="/admin/dashboard"
             onClick={handleNavigation}
-            className="flex items-center justify-center w-full"
+            aria-label="Shakti Tools admin dashboard"
+            className={`flex min-w-0 items-center justify-center ${collapsed ? "lg:flex-none" : ""}`}
           >
+            <span className={`hidden h-9 w-9 items-center justify-center rounded-xl bg-primary text-xs font-bold text-primary-foreground ${collapsed ? "lg:flex" : ""}`}>
+                ST
+            </span>
             <Image
               src="/shaktit&h.webp"
               alt="Shakti Tools and Hardware"
               width={180}
               height={60}
               priority
-              className="h-10 w-auto object-contain"
+              className={`h-10 w-auto object-contain ${collapsed ? "lg:hidden" : ""}`}
             />
           </Link>
 
@@ -202,10 +65,10 @@ export default function Sidebar({ open, onClose }) {
             className="
               rounded-lg
               p-2
-              text-slate-400
+              text-muted-foreground
               transition-colors
-              hover:bg-slate-100
-              hover:text-slate-700
+              hover:bg-accent
+              hover:text-foreground
               lg:hidden
             "
           >
@@ -213,17 +76,17 @@ export default function Sidebar({ open, onClose }) {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-5">
+        <nav aria-label="Admin navigation" className={`flex-1 overflow-y-auto py-5 ${collapsed ? "px-2 lg:px-2" : "px-3"}`}>
           {navGroups.map((group, groupIndex) => (
             <div
               key={group.label}
-              className={groupIndex > 0 ? "mt-7" : ""}
+              className={groupIndex > 0 ? (collapsed ? "mt-5 lg:mt-4" : "mt-7") : ""}
             >
-              <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              <p className={`mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground ${collapsed ? "lg:sr-only" : ""}`}>
                 {group.label}
               </p>
 
-              <div className="space-y-1">
+              <div className={`space-y-1 ${collapsed ? "lg:space-y-2" : ""}`}>
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href;
@@ -234,20 +97,24 @@ export default function Sidebar({ open, onClose }) {
                       href={item.href}
                       onClick={handleNavigation}
                       aria-current={isActive ? "page" : undefined}
+                      aria-label={collapsed ? item.label : undefined}
+                      title={collapsed ? item.label : undefined}
                       className={`
                         group relative flex items-center gap-3
-                        rounded-lg px-3 py-2.5
-                        text-[13px] font-medium
-                        transition-all duration-150
+                        rounded-[var(--radius-control)] px-3 py-2.5
+                        text-sm font-medium
+                        transition-colors duration-150
+                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+                        ${collapsed ? "lg:justify-center lg:px-0" : ""}
                         ${
                           isActive
-                            ? "bg-blue-50 text-blue-700"
-                            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted-foreground hover:bg-accent hover:text-foreground"
                         }
                       `}
                     >
                       {isActive && (
-                        <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-blue-600" />
+                        <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-primary" />
                       )}
 
                       <Icon
@@ -257,13 +124,13 @@ export default function Sidebar({ open, onClose }) {
                           shrink-0 transition-colors
                           ${
                             isActive
-                              ? "text-blue-600"
-                              : "text-slate-400 group-hover:text-slate-600"
+                              ? "text-primary"
+                              : "text-muted-foreground group-hover:text-foreground"
                           }
                         `}
                       />
 
-                      <span className="truncate">{item.label}</span>
+                      <span className={`truncate ${collapsed ? "lg:hidden" : ""}`}>{item.label}</span>
                     </Link>
                   );
                 })}
@@ -272,18 +139,18 @@ export default function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        <div className="border-t border-slate-200 p-3">
-          <div className="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700">
+        <div className="border-t border-border p-3">
+          <div className={`flex items-center gap-3 rounded-lg bg-muted px-3 py-3 ${collapsed ? "lg:justify-center lg:px-0" : ""}`}>
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
               A
             </div>
 
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-slate-800">
+            <div className={`min-w-0 ${collapsed ? "lg:hidden" : ""}`}>
+              <p className="truncate text-xs font-semibold text-foreground">
                 Admin
               </p>
 
-              <p className="truncate text-[11px] text-slate-400">
+              <p className="truncate text-[11px] text-muted-foreground">
                 Store Manager
               </p>
             </div>

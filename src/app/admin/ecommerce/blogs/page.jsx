@@ -1244,7 +1244,7 @@ export default function BlogsPage() {
                             onChange={(e) =>
                                 handleInputChange("category", e.target.value)
                             }
-                            placeholder="Fitness"
+                            placeholder="Power Tools"
                         />
                     </div>
                 </div>

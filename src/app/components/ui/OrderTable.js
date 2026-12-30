@@ -59,30 +59,24 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 const paymentColors = {
-  partial_paid:"bg-green-100 border-green-200 text-black-700 p-4 text-[15px] font-bold",
-  paid: "bg-green-100 border-green-200 text-black-700 p-4 text-[15px] font-bold",
-  pending:
-    "bg-yellow-100 border-yellow-200 text-black-700 p-4 text-[15px] font-bold",
-  failed:
-    "bg-red-100 border-red-200 text-black-700 p-4 text-[15px] font-bold",
+  partial_paid: "border-blue-200 bg-blue-50 text-blue-700",
+  paid: "border-green-200 bg-green-50 text-green-700",
+  pending: "border-amber-200 bg-amber-50 text-amber-700",
+  failed: "border-red-200 bg-red-50 text-red-700",
 };
 
 const statusColors = {
-  pending:
-    "bg-yellow-100 border-yellow-200 text-black-700 p-4 text-[15px] font-bold",
-  confirmed:
-    "bg-green-100 border-green-200 text-black-700 p-4 text-[15px] font-bold",
-  placed:
-    "bg-green-100 border-green-200 text-black-700 p-4 text-[15px] font-bold",
-  ready_to_ship:
-    "bg-blue-100 border-blue-200 text-black-700 p-4 text-[15px] font-bold",
-  on_the_way:
-    "bg-purple-100 border-purple-200 text-black-700 p-4 text-[15px] font-bold",
-  delivered:
-    "bg-green-100 border-green-200 text-black-700 p-4 text-[15px] font-bold",
-  cancelled:
-    "bg-red-100 border-red-200 text-black-700 p-4 text-[15px] font-bold",
+  pending: "border-amber-200 bg-amber-50 text-amber-700",
+  confirmed: "border-green-200 bg-green-50 text-green-700",
+  placed: "border-blue-200 bg-blue-50 text-blue-700",
+  ready_to_ship: "border-blue-200 bg-blue-50 text-blue-700",
+  on_the_way: "border-blue-200 bg-blue-50 text-blue-700",
+  delivered: "border-green-200 bg-green-50 text-green-700",
+  cancelled: "border-red-200 bg-red-50 text-red-700",
 };
+
+const badgeClassName =
+  "inline-flex max-w-full items-center justify-center rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-4";
 
 function formatDate(date) {
   if (!date) return "-";
@@ -332,20 +326,225 @@ export default function OrderTable({
     }
   };
 
+  const renderShipmentActions = (order) => {
+    if (order.displayStage === "pending") {
+      return (
+        <span className="text-sm text-muted-foreground" aria-label="Shipment not available yet">
+          —
+        </span>
+      );
+    }
+
+    if (order.shipmentStatus === "not_shipped") {
+      return (
+        <button
+          type="button"
+          onClick={(event) => handleShipmentClick(event, order)}
+          disabled={couriersLoadingId === order.id}
+          aria-label={`Ship order ${order.orderNumber || order.id}`}
+          className="inline-flex min-h-9 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-primary/30 bg-primary/10 px-3 text-sm font-medium text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-60"
+        >
+          {couriersLoadingId === order.id && (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          )}
+          {couriersLoadingId === order.id ? "Checking…" : "Ship now"}
+        </button>
+      );
+    }
+
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={(event) => handleViewShipmentDetails(event, order)}
+          aria-label={`View shipment for order ${order.orderNumber || order.id}`}
+          className="inline-flex min-h-9 items-center justify-center rounded-[var(--radius-control)] border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          View details
+        </button>
+
+        {order.shipmentStatus === "cancelled" ? (
+          <span className={`${badgeClassName} border-slate-200 bg-slate-100 text-slate-600`}>
+            Cancelled
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              openConfirmDialog("cancel", order);
+            }}
+            className="inline-flex min-h-9 items-center justify-center rounded-[var(--radius-control)] border border-red-200 bg-red-50 px-3 text-sm font-medium text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+          >
+            Cancel shipment
+          </button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <>
-      <Table className="min-w-[1400px]">
+      <div className="space-y-3 xl:hidden">
+        {orders.length === 0 && (
+          <div className="flex min-h-40 items-center justify-center rounded-[var(--radius-card)] border border-border bg-card px-4 text-sm text-muted-foreground">
+            No orders found.
+          </div>
+        )}
+          {orders.map((order) => {
+            const items = Array.isArray(order.items) ? order.items : [];
+            const addressLines = [
+              order.shippingAddressLine1,
+              order.shippingAddressLine2,
+              order.shippingLandmark
+                ? `Landmark: ${order.shippingLandmark}`
+                : null,
+              [order.shippingCity, order.shippingState]
+                .filter(Boolean)
+                .join(", "),
+              [order.shippingCountry, order.shippingPincode]
+                .filter(Boolean)
+                .join(" - "),
+            ].filter(Boolean);
+
+            return (
+              <article
+                key={order.id}
+                className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-card shadow-card"
+              >
+                <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="break-all text-sm font-semibold text-foreground">
+                      {order.orderNumber || `#${order.id}`}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      ID: {order.id} <span aria-hidden="true">·</span>{" "}
+                      {formatDate(order.createdAt)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOrderClick(order)}
+                    className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-control)] border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <FileText size={14} />
+                    View order
+                  </button>
+                </div>
+
+                <div className="grid gap-4 p-4 sm:grid-cols-2">
+                  <section className="min-w-0">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Customer
+                    </h3>
+                    <p className="mt-1.5 break-words text-sm font-medium text-foreground">
+                      {order.user?.name || order.shippingFullName || "-"}
+                    </p>
+                    {order.user?.email && (
+                      <p className="mt-1 break-all text-sm text-muted-foreground">
+                        {order.user.email}
+                      </p>
+                    )}
+                    {order.shippingMobile && (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {order.shippingMobile}
+                      </p>
+                    )}
+                  </section>
+
+                  <section className="min-w-0">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Items
+                    </h3>
+                    <p className="mt-1.5 text-sm font-medium text-foreground">
+                      {items.length} item{items.length === 1 ? "" : "s"}
+                    </p>
+                    {items.length > 0 && (
+                      <p className="mt-1 break-words text-sm text-muted-foreground">
+                        {items[0].productName}
+                        {items.length > 1 && ` + ${items.length - 1} more`}
+                      </p>
+                    )}
+                  </section>
+
+                  <section className="min-w-0 sm:col-span-2">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Shipping address
+                    </h3>
+                    <p className="mt-1.5 break-words text-sm font-medium text-foreground">
+                      {order.shippingFullName || "-"}
+                    </p>
+                    {addressLines.length > 0 ? (
+                      <div className="mt-1 space-y-0.5 break-words text-sm leading-5 text-muted-foreground">
+                        {addressLines.map((line, index) => (
+                          <p key={`${order.id}-address-${index}`}>{line}</p>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-1 text-sm text-muted-foreground">Address not provided</p>
+                    )}
+                    {order.shippingAddressType && (
+                      <span className={`${badgeClassName} mt-2 border-border bg-muted text-muted-foreground`}>
+                        {order.shippingAddressType}
+                      </span>
+                    )}
+                  </section>
+
+                  <section className="grid grid-cols-2 gap-3 sm:col-span-2 sm:grid-cols-3">
+                    <div className="min-w-0 rounded-lg bg-muted/60 p-3">
+                      <h3 className="text-xs font-medium text-muted-foreground">Amount</h3>
+                      <p className="mt-1 break-words text-sm font-semibold tabular-nums text-foreground">
+                        {formatAmount(order.totalAmount)}
+                      </p>
+                      {Number(order.discountAmount) > 0 && (
+                        <p className="mt-1 text-xs text-green-700">
+                          Discount: -{formatAmount(order.discountAmount)}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 rounded-lg bg-muted/60 p-3">
+                      <h3 className="text-xs font-medium text-muted-foreground">Payment</h3>
+                      <span className={`${badgeClassName} mt-1.5 ${paymentColors[order.paymentStatus] || "border-border bg-muted text-muted-foreground"}`}>
+                        {(order.paymentStatus || "-").replaceAll("_", " ").toUpperCase()}
+                      </span>
+                      <p className="mt-1 break-words text-xs text-muted-foreground">
+                        {order.paymentMethod || "-"}
+                      </p>
+                    </div>
+
+                    <div className="min-w-0 rounded-lg bg-muted/60 p-3">
+                      <h3 className="text-xs font-medium text-muted-foreground">Order status</h3>
+                      <span className={`${badgeClassName} mt-1.5 ${statusColors[order.displayStage] || "border-border bg-muted text-muted-foreground"}`}>
+                        {(order.displayStage || "-").replaceAll("_", " ").toUpperCase()}
+                      </span>
+                    </div>
+                  </section>
+
+                  <section className="min-w-0 border-t border-border pt-3 sm:col-span-2">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Shipment
+                    </h3>
+                    <div className="mt-2">{renderShipmentActions(order)}</div>
+                  </section>
+                </div>
+              </article>
+            );
+          })}
+      </div>
+      <div className="hidden overflow-hidden rounded-[var(--radius-card)] border border-border bg-card shadow-card xl:block">
+      <Table className="min-w-[1420px] table-fixed">
         <TableHeader>
-          <TableRow>
-            <TableHead className="w-[15%]">Order</TableHead>
-            <TableHead className="w-[15%]">Customer</TableHead>
-            <TableHead className="w-[12%]">Items</TableHead>
-            <TableHead className="w-[25%]">Shipping Address</TableHead>
-            <TableHead className="w-[10%]">Amount</TableHead>
-            <TableHead className="w-[10%]">Payment</TableHead>
-            <TableHead className="w-[10%]">Status</TableHead>
-            <TableHead className="w-[10%]">Ship Status</TableHead>
-            <TableHead className="w-[10%]">Created</TableHead>
+          <TableRow className="bg-muted/70 hover:bg-muted/70">
+            <TableHead className="sticky top-0 z-10 w-[140px] bg-muted/95">Order</TableHead>
+            <TableHead className="sticky top-0 z-10 w-[180px] bg-muted/95">Customer</TableHead>
+            <TableHead className="sticky top-0 z-10 w-[170px] bg-muted/95">Items</TableHead>
+            <TableHead className="sticky top-0 z-10 w-[240px] bg-muted/95">Shipping Address</TableHead>
+            <TableHead className="sticky top-0 z-10 w-[110px] bg-muted/95 text-right">Amount</TableHead>
+            <TableHead className="sticky top-0 z-10 w-[140px] bg-muted/95">Payment</TableHead>
+            <TableHead className="sticky top-0 z-10 w-[130px] bg-muted/95">Status</TableHead>
+            <TableHead className="sticky top-0 z-10 w-[190px] bg-muted/95">Ship Status</TableHead>
+            <TableHead className="sticky top-0 z-10 w-[120px] bg-muted/95">Created</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -365,40 +564,40 @@ export default function OrderTable({
             <TableRow
               key={o.id}
               onClick={() => onOrderClick(o)}
-              className="cursor-pointer transition-colors hover:bg-slate-50"
+              className="cursor-pointer transition-colors hover:bg-muted/40"
             >
-              <TableCell>
-                <div className="text-sm font-medium">
+              <TableCell className="whitespace-normal break-words px-3 py-4 align-top">
+                <div className="break-all text-sm font-medium text-foreground">
                   {o.orderNumber || `#${o.id}`}
                 </div>
 
-                <div className="text-xs text-slate-400">
+                <div className="mt-1 text-xs text-muted-foreground">
                   ID: {o.id}
                 </div>
               </TableCell>
 
-              <TableCell>
-                <div className="max-w-[200px] truncate text-sm font-medium">
+              <TableCell className="whitespace-normal break-words px-3 py-4 align-top">
+                <div className="break-words text-sm font-medium text-foreground">
                   {o.user?.name || o.shippingFullName || "-"}
                 </div>
 
-                <div className="max-w-[200px] break-all text-xs text-slate-400">
+                <div className="mt-1 break-all text-xs text-muted-foreground">
                   {o.user?.email || "-"}
                 </div>
 
-                <div className="text-xs text-slate-400">
+                <div className="mt-1 break-words text-xs text-muted-foreground">
                   {o.shippingMobile || "-"}
                 </div>
               </TableCell>
 
-              <TableCell>
-                <div className="text-sm font-medium">
+              <TableCell className="whitespace-normal break-words px-3 py-4 align-top">
+                <div className="text-sm font-medium text-foreground">
                   {o.items?.length || 0} item
                   {(o.items?.length || 0) !== 1 ? "s" : ""}
                 </div>
 
                 {o.items?.length > 0 && (
-                  <div className="max-w-[150px] truncate text-xs text-slate-400">
+                  <div className="mt-1 line-clamp-3 break-words text-xs leading-5 text-muted-foreground">
                     {o.items[0].productName}
 
                     {o.items.length > 1 &&
@@ -407,39 +606,39 @@ export default function OrderTable({
                 )}
               </TableCell>
 
-              <TableCell>
-                <div className="max-w-[320px] text-sm">
-                  <div className="font-medium text-slate-900">
+              <TableCell className="whitespace-normal break-words px-3 py-4 align-top">
+                <div className="break-words text-sm leading-5">
+                  <div className="font-medium text-foreground">
                     {o.shippingFullName || "-"}
                   </div>
 
-                  <div className="text-xs text-slate-500">
+                  <div className="mt-1 break-words text-xs text-muted-foreground">
                     {o.shippingMobile || "-"}
                   </div>
 
-                  <div className="mt-1 text-xs text-slate-600">
+                  <div className="mt-2 break-words text-xs text-foreground/80">
                     {o.shippingAddressLine1 || "-"}
                   </div>
 
                   {o.shippingAddressLine2 && (
-                    <div className="text-xs text-slate-600">
+                    <div className="break-words text-xs text-foreground/80">
                       {o.shippingAddressLine2}
                     </div>
                   )}
 
                   {o.shippingLandmark && (
-                    <div className="text-xs text-slate-500">
+                    <div className="break-words text-xs text-muted-foreground">
                       Landmark: {o.shippingLandmark}
                     </div>
                   )}
 
-                  <div className="text-xs text-slate-600">
+                  <div className="break-words text-xs text-foreground/80">
                     {[o.shippingCity, o.shippingState]
                       .filter(Boolean)
                       .join(", ")}
                   </div>
 
-                  <div className="text-xs text-slate-600">
+                  <div className="break-words text-xs text-foreground/80">
                     {[o.shippingCountry, o.shippingPincode]
                       .filter(Boolean)
                       .join(" - ")}
@@ -448,7 +647,7 @@ export default function OrderTable({
                   {o.shippingAddressType && (
                     <Badge
                       variant="outline"
-                      className="mt-1 text-[10px]"
+                      className="mt-2 max-w-full break-words text-[10px]"
                     >
                       {o.shippingAddressType}
                     </Badge>
@@ -456,123 +655,52 @@ export default function OrderTable({
                 </div>
               </TableCell>
 
-              <TableCell>
-                <div className="text-sm font-medium">
+              <TableCell className="whitespace-normal px-3 py-4 text-right align-top">
+                <div className="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">
                   {formatAmount(o.totalAmount)}
                 </div>
 
                 {Number(o.discountAmount) > 0 && (
-                  <div className="text-xs text-green-600">
+                  <div className="mt-1 whitespace-nowrap text-xs text-green-700">
                     -{formatAmount(o.discountAmount)}
                   </div>
                 )}
               </TableCell>
 
-              <TableCell>
+              <TableCell className="whitespace-normal px-3 py-4 align-top">
                 <Badge
                   variant="outline"
-                  className={
-                    paymentColors[o.paymentStatus] ||
-                    "bg-slate-100 text-slate-700"
-                  }
+                  className={`${badgeClassName} ${paymentColors[o.paymentStatus] || "border-border bg-muted text-muted-foreground"}`}
                 >
-                  {(o.paymentStatus || "-").toUpperCase()}
+                  {(o.paymentStatus || "-").replaceAll("_", " ").toUpperCase()}
                 </Badge>
 
-                <div className="mt-1 text-xs text-slate-400">
+                <div className="mt-1 break-words text-xs text-muted-foreground">
                   {o.paymentMethod || "-"}
                 </div>
               </TableCell>
 
-              <TableCell>
+              <TableCell className="whitespace-normal px-3 py-4 align-top">
                 <Badge
                   variant="outline"
-                  className={
-                    statusColors[o.displayStage] ||
-                    "bg-slate-100 text-slate-700 py-5"
-                  }
+                  className={`${badgeClassName} ${statusColors[o.displayStage] || "border-border bg-muted text-muted-foreground"}`}
                 >
-                  {(o.displayStage || "-").toUpperCase()}
+                  {(o.displayStage || "-").replaceAll("_", " ").toUpperCase()}
                 </Badge>
               </TableCell>
 
-              <TableCell>
-                {o.displayStage === "pending" ? (
-                  <Badge
-                    variant="outline"
-                    className="cursor-default border-slate-200 bg-slate-100 text-slate-500"
-                  >
-                    -
-                  </Badge>
-                ) : o.shipmentStatus === "not_shipped" ? (
-                  <Badge
-                    variant="outline"
-                    onClick={(e) => {
-                      handleShipmentClick(e, o);
-                    }}
-                    className="cursor-pointer border-green-300 bg-green-100 p-4 text-[15px] font-bold text-black-700 hover:bg-green-200"
-                  >
-                    {couriersLoadingId === o.id ? (
-                      <>
-                        <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                        Checking…
-                      </>
-                    ) : (
-                      "Ship Now"
-                    )}
-                  </Badge>
-                ) : o.shipmentStatus === "cancelled" ? (
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      variant="outline"
-                      onClick={(e) =>
-                        handleViewShipmentDetails(e, o)
-                      }
-                      className="cursor-pointer border-blue-300 bg-blue-100 p-4 text-[15px] font-bold text-black-700 hover:bg-blue-200"
-                    >
-                      View Details
-                    </Badge>
-
-                    <Badge
-                      variant="outline"
-                      className="cursor-default border-slate-300 bg-slate-100 p-4 text-[15px] font-bold text-black-700"
-                    >
-                      Cancelled
-                    </Badge>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      variant="outline"
-                      onClick={(e) =>
-                        handleViewShipmentDetails(e, o)
-                      }
-                      className="cursor-pointer border-blue-300 bg-blue-100 p-4 text-[15px] font-bold text-black-700 hover:bg-blue-200"
-                    >
-                      View Details
-                    </Badge>
-
-                    <Badge
-                      variant="outline"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openConfirmDialog("cancel", o);
-                      }}
-                      className="cursor-pointer border-red-300 bg-red-100 p-4 text-[15px] font-bold text-black-700 hover:bg-red-200"
-                    >
-                      Cancel Ship
-                    </Badge>
-                  </div>
-                )}
+              <TableCell className="whitespace-normal px-3 py-4 align-top">
+                {renderShipmentActions(o)}
               </TableCell>
 
-              <TableCell className="whitespace-nowrap text-sm">
+              <TableCell className="whitespace-nowrap px-3 py-4 text-sm text-muted-foreground align-top">
                 {formatDate(o.createdAt)}
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+      </div>
 
       <Dialog
         open={courierDialogOpen}

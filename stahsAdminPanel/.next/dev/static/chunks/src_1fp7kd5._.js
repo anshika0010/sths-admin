@@ -107,7 +107,7 @@ var _s = __turbopack_context__.k.signature();
 ;
 ;
 ;
-const BASE_URL = (("TURBOPACK compile-time value", "http://localhost:5000") || "").replace(/\/+$/, "");
+const BASE_URL = (("TURBOPACK compile-time value", "http://localhost:5001") || "").replace(/\/+$/, "");
 const POLL_MS = 10000;
 const MAX_EVENTS = 20;
 const PAYMENT_UPDATE_EVENT = "payment-update";

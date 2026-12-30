@@ -46,8 +46,8 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
 
   if (isLoading) {
     return (
-      <Card className="border-border/60">
-        <CardContent className="space-y-3 pt-6">
+      <Card className="min-w-0 border-border/60">
+        <CardContent className="space-y-3 px-3 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-6">
           <div className="flex items-center gap-3">
             <Skeleton className="h-10 w-10 rounded-xl" />
             <div className="space-y-2">
@@ -62,7 +62,7 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
   }
 
   return (
-    <Card className="group relative overflow-hidden border-border/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg hover:shadow-black/10">
+    <Card className="group relative min-w-0 overflow-hidden border-border/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg hover:shadow-black/10">
       {/* Identity-colored top accent bar */}
       <div className={`absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${style.bar}`} />
 
@@ -74,18 +74,21 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
         }}
       />
 
-      <CardContent className="relative pt-4 sm:pt-6">
-        <div className="flex items-start justify-between gap-2 sm:gap-3">
-          <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
-            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 sm:h-10 sm:w-10 ${style.chip}`}>
-              <Icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" strokeWidth={2} />
+      <CardContent className="relative px-3 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-6">
+        <div className="flex min-w-0 items-start justify-between gap-2 sm:gap-3">
+          <div className="flex min-w-0 items-start gap-2 sm:gap-3">
+            <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 sm:h-10 sm:w-10 sm:rounded-xl ${style.chip}`}>
+              <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2} />
             </div>
 
             <div className="min-w-0">
-              <p className="truncate text-xl font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">
+              <p
+                title={formattedValue}
+                className="truncate text-base font-semibold leading-tight tracking-tight text-foreground sm:text-2xl"
+              >
                 {formattedValue}
               </p>
-              <p className="truncate text-xs text-muted-foreground sm:text-sm">
+              <p className="mt-1 line-clamp-2 min-h-8 whitespace-normal break-words text-[11px] leading-4 text-muted-foreground sm:min-h-0 sm:text-sm">
                 {label}
               </p>
             </div>
@@ -109,27 +112,29 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
           )}
         </div>
 
-        <div className="mt-3 h-9 sm:h-10">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={sparkData} margin={{ top: 2, right: 0, bottom: 0, left: 0 }}>
-              <defs>
-                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={sparkColor} stopOpacity={0.35} />
-                  <stop offset="100%" stopColor={sparkColor} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <Area
-                type="monotone"
-                dataKey="value"
-                stroke={sparkColor}
-                strokeWidth={1.75}
-                fill={`url(#${gradientId})`}
-                isAnimationActive
-                animationDuration={800}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+        {sparkData.length > 0 && (
+          <div className="mt-3 h-9 sm:h-10">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={sparkData} margin={{ top: 2, right: 0, bottom: 0, left: 0 }}>
+                <defs>
+                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={sparkColor} stopOpacity={0.35} />
+                    <stop offset="100%" stopColor={sparkColor} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke={sparkColor}
+                  strokeWidth={1.75}
+                  fill={`url(#${gradientId})`}
+                  isAnimationActive
+                  animationDuration={800}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

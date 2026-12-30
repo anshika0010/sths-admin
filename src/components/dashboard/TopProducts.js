@@ -25,8 +25,93 @@ export default function TopProducts({ products }) {
       </CardHeader>
 
       <CardContent className="p-0">
-        <ScrollArea className="w-full">
-          <Table className="min-w-[620px]">
+        <div className="space-y-3 p-3 md:hidden">
+          {products.map((p) => {
+            const product = p.product;
+            const variant = product?.variants?.[0];
+            const totalStock =
+              product?.variants?.reduce(
+                (total, item) => total + Number(item.stockQuantity || 0),
+                0
+              ) || 0;
+
+            return (
+              <article
+                key={product.id}
+                className="rounded-lg border border-border p-3"
+              >
+                <div className="flex min-w-0 items-start gap-3">
+                  <Avatar className="h-11 w-11 shrink-0 rounded-lg border border-border/60">
+                    <AvatarImage
+                      src={product.featuredimg}
+                      alt={product.name}
+                      className="rounded-lg object-cover"
+                    />
+                    <AvatarFallback className="rounded-lg bg-primary/10 text-xs font-semibold text-primary">
+                      {initials(product.name)}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-sm font-medium leading-5 text-foreground">
+                      {product.name}
+                    </p>
+                    <p className="mt-0.5 break-words text-xs text-muted-foreground">
+                      {product.category?.name || "Uncategorized"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-3">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground">Price</p>
+                    <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1">
+                      {variant ? (
+                        <>
+                          <span className="break-words text-sm font-medium tabular-nums text-foreground">
+                            ₹{Number(variant.discountedPrice || variant.price).toLocaleString("en-IN")}
+                          </span>
+                          {variant.discountedPrice && (
+                            <span className="text-[11px] text-muted-foreground line-through">
+                              ₹{Number(variant.price).toLocaleString("en-IN")}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-sm text-muted-foreground">N/A</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground">Sold</p>
+                    <p className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
+                      {p.totalSold ?? 0}
+                    </p>
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground">Stock</p>
+                    <Badge
+                      variant="secondary"
+                      className={`mt-0.5 ${
+                        totalStock > 0
+                          ? "bg-emerald-500/15 text-xs font-medium text-emerald-600 dark:text-emerald-400"
+                          : "bg-red-500/15 text-xs font-medium text-red-600 dark:text-red-400"
+                      }`}
+                    >
+                      {totalStock}
+                    </Badge>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block">
+          <ScrollArea className="w-full">
+            <Table className="min-w-[620px]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-6">Item</TableHead>
@@ -126,8 +211,9 @@ export default function TopProducts({ products }) {
                 );
               })}
             </TableBody>
-          </Table>
-        </ScrollArea>
+            </Table>
+          </ScrollArea>
+        </div>
       </CardContent>
     </Card>
   );

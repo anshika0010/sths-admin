@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import OrderTable from "@/app/components/ui/OrderTable";
 import OrderEditForm from "@/app/components/ui/OrderEditForm";
 import TableSkeleton from "@/app/components/ui/TableSkeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import OrderDetailModal from "../OrderDetailModal/page";
 import {
   RefreshCw,
@@ -302,24 +303,24 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="w-full space-y-4 sm:space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">
+    <div className="w-full space-y-5">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-page-title font-semibold tracking-tight text-foreground">
             Orders
           </h1>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-body text-muted-foreground">
             Manage orders, payments and order status.
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap xl:w-auto xl:justify-end">
           <button
             type="button"
             onClick={handleSyncPayment}
             disabled={!!bulkLoading}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:text-sm"
           >
             <RefreshCw size={17} className={bulkLoading === "payment" ? "animate-spin" : ""} />
             Sync PayU Payments
@@ -328,7 +329,7 @@ export default function OrdersPage() {
           <button
             type="button"
             onClick={handleSyncStatus}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98]"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:px-4 sm:text-sm"
           >
             <RefreshCw size={17} />
             Sync AWB
@@ -338,7 +339,7 @@ export default function OrdersPage() {
             type="button"
             onClick={handleSyncAll}
             disabled={!!bulkLoading}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            className="col-span-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-1 sm:px-4 sm:text-sm"
           >
             <RefreshCw size={17} className={bulkLoading === "shipping" ? "animate-spin" : ""} />
             Sync Shiprocket
@@ -346,12 +347,12 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+      <div className="rounded-[var(--radius-card)] border border-border bg-card p-3 shadow-card sm:p-4">
         <div className="flex flex-col gap-4">
           <div className="relative w-full">
             <Search
               size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
 
             <input
@@ -359,7 +360,8 @@ export default function OrdersPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search orders..."
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-10 pr-10 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+              className="h-10 w-full rounded-[var(--radius-control)] border border-input bg-background pl-10 pr-10 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              aria-label="Search orders"
             />
 
             {search && (
@@ -370,7 +372,8 @@ export default function OrdersPage() {
                   setDebouncedSearch("");
                   setPage(1);
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-700"
+                aria-label="Clear order search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X size={17} />
               </button>
@@ -381,7 +384,7 @@ export default function OrdersPage() {
             <div className="flex w-full items-center gap-2 sm:w-auto">
               <label
                 htmlFor="payment-filter"
-                className="shrink-0 text-sm font-medium text-slate-700"
+                className="shrink-0 text-sm font-medium text-foreground"
               >
                 Payment:
               </label>
@@ -393,7 +396,7 @@ export default function OrdersPage() {
                   setPaymentFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-[140px] sm:flex-none"
+                className="h-9 min-w-0 flex-1 rounded-[var(--radius-control)] border border-input bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 sm:w-[140px] sm:flex-none"
               >
                 <option value="all">All</option>
                 <option value="partial_paid">Partial Paid</option>
@@ -406,7 +409,7 @@ export default function OrdersPage() {
             <div className="flex w-full items-center gap-2 sm:w-auto">
               <label
                 htmlFor="status-filter"
-                className="shrink-0 text-sm font-medium text-slate-700"
+                className="shrink-0 text-sm font-medium text-foreground"
               >
                 Status:
               </label>
@@ -418,7 +421,7 @@ export default function OrdersPage() {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-[155px] sm:flex-none"
+                className="h-9 min-w-0 flex-1 rounded-[var(--radius-control)] border border-input bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 sm:w-[155px] sm:flex-none"
               >
                 <option value="all">All</option>
                 <option value="pending">Pending</option>
@@ -437,19 +440,19 @@ export default function OrdersPage() {
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="text-left text-sm font-medium text-slate-500 transition hover:text-blue-600"
+                  className="text-left text-sm font-medium text-muted-foreground transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Clear filters
                 </button>
               )}
 
-            <div className="text-xs text-slate-400 sm:ml-auto sm:text-sm">
+            <div className="text-xs text-muted-foreground sm:ml-auto sm:text-sm">
               Showing{" "}
-              <span className="font-medium text-slate-600">
+              <span className="font-medium text-foreground">
                 {filteredOrders.length}
               </span>{" "}
               of{" "}
-              <span className="font-medium text-slate-600">
+              <span className="font-medium text-foreground">
                 {totalOrders}
               </span>{" "}
               orders
@@ -459,33 +462,50 @@ export default function OrdersPage() {
       </div>
 
       {loading ? (
-        <TableSkeleton rows={8} columns={7} />
+        <>
+          <div className="hidden xl:block">
+            <TableSkeleton rows={8} columns={9} />
+          </div>
+          <div className="space-y-3 xl:hidden" aria-label="Loading orders">
+            {Array.from({ length: 5 }, (_, index) => (
+              <div
+                key={index}
+                className="space-y-4 rounded-[var(--radius-card)] border border-border bg-card p-4 shadow-card"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <Skeleton className="h-5 w-36" />
+                  <Skeleton className="h-9 w-24" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+                <Skeleton className="h-20 w-full" />
+                <div className="grid grid-cols-3 gap-3">
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       ) : (
         <>
-          <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="w-full overflow-x-auto">
-              <OrderTable
-                orders={filteredOrders}
-                onEdit={handleEditClick}
-                onDelete={handleDelete}
-                onOrderClick={handleOrderClick}
-              />
-
-              {filteredOrders.length === 0 && (
-                <div className="flex min-h-[180px] items-center justify-center px-4 text-sm text-slate-500">
-                  No orders found.
-                </div>
-              )}
-            </div>
-          </div>
+          <OrderTable
+            orders={filteredOrders}
+            onEdit={handleEditClick}
+            onDelete={handleDelete}
+            onOrderClick={handleOrderClick}
+          />
 
           {totalPages > 1 && (
-            <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-sm text-slate-500">
+            <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-border bg-card p-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-sm text-muted-foreground">
                 Page{" "}
-                <span className="font-medium text-slate-700">{page}</span>{" "}
+                <span className="font-medium text-foreground">{page}</span>{" "}
                 of{" "}
-                <span className="font-medium text-slate-700">
+                <span className="font-medium text-foreground">
                   {totalPages}
                 </span>
               </div>
@@ -495,7 +515,7 @@ export default function OrdersPage() {
                   type="button"
                   disabled={page === 1}
                   onClick={() => handlePageChange(page - 1)}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-9 items-center gap-1 rounded-[var(--radius-control)] border border-border px-3 text-sm font-medium text-foreground transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronLeft size={16} />
                   Previous
@@ -508,8 +528,8 @@ export default function OrdersPage() {
                       type="button"
                       onClick={() => handlePageChange(pageNumber)}
                       className={`h-9 min-w-9 rounded-lg border px-3 text-sm font-medium transition ${page === pageNumber
-                        ? "border-slate-900 bg-slate-900 text-white"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-foreground hover:bg-accent"
                         }`}
                     >
                       {pageNumber}
@@ -517,7 +537,7 @@ export default function OrdersPage() {
                   ))}
                 </div>
 
-                <span className="px-2 text-sm font-medium text-slate-600 sm:hidden">
+                <span className="px-2 text-sm font-medium text-foreground sm:hidden">
                   {page}
                 </span>
 
@@ -525,7 +545,7 @@ export default function OrdersPage() {
                   type="button"
                   disabled={page === totalPages}
                   onClick={() => handlePageChange(page + 1)}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-9 items-center gap-1 rounded-[var(--radius-control)] border border-border px-3 text-sm font-medium text-foreground transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                   <ChevronRight size={16} />

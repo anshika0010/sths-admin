@@ -43,7 +43,7 @@ function DashboardPage() {
                     if (!token) {
                         throw new Error("Authentication token not found");
                     }
-                    const dashboard = await __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$axios$2f$lib$2f$axios$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].get(`${("TURBOPACK compile-time value", "http://localhost:5000")}/api/dashboard/details`, {
+                    const dashboard = await __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$axios$2f$lib$2f$axios$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].get(`${("TURBOPACK compile-time value", "http://localhost:5001")}/api/dashboard/details`, {
                         headers: {
                             "Content-Type": "application/json",
                             Authorization: `Bearer ${token}`
@@ -66,7 +66,7 @@ function DashboardPage() {
                 "DashboardPage.useEffect": async ()=>{
                     try {
                         const token = sessionStorage.getItem("shaktitools_admin_token");
-                        const response = await __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$axios$2f$lib$2f$axios$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].get(`${("TURBOPACK compile-time value", "http://localhost:5000")}/api/products/top-selling`, {
+                        const response = await __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$axios$2f$lib$2f$axios$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].get(`${("TURBOPACK compile-time value", "http://localhost:5001")}/api/products/top-selling`, {
                             headers: {
                                 "Content-Type": "application/json",
                                 Authorization: `Bearer ${token}`
@@ -683,7 +683,7 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$dashboa
 ;
 function DashboardStats({ stats, isLoading = false }) {
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-        className: "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4",
+        className: "grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4",
         children: stats.map((stat)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$dashboard$2f$StatCard$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
                 ...stat,
                 isLoading: isLoading
@@ -995,9 +995,9 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
     const sparkColor = isUp ? "hsl(142 71% 45%)" : "hsl(0 84% 60%)";
     if (isLoading) {
         return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$card$2e$jsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Card"], {
-            className: "border-border/60",
+            className: "min-w-0 border-border/60",
             children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$card$2e$jsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CardContent"], {
-                className: "space-y-3 pt-6",
+                className: "space-y-3 px-3 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-6",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "flex items-center gap-3",
@@ -1058,7 +1058,7 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
         }, this);
     }
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$card$2e$jsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Card"], {
-        className: "group relative overflow-hidden border-border/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg hover:shadow-black/10",
+        className: "group relative min-w-0 overflow-hidden border-border/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg hover:shadow-black/10",
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: `absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${style.bar}`
@@ -1078,18 +1078,18 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$card$2e$jsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CardContent"], {
-                className: "relative pt-4 sm:pt-6",
+                className: "relative px-3 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-6",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "flex items-start justify-between gap-2 sm:gap-3",
+                        className: "flex min-w-0 items-start justify-between gap-2 sm:gap-3",
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "flex min-w-0 items-start gap-2.5 sm:gap-3",
+                                className: "flex min-w-0 items-start gap-2 sm:gap-3",
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                        className: `flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 sm:h-10 sm:w-10 ${style.chip}`,
+                                        className: `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 sm:h-10 sm:w-10 sm:rounded-xl ${style.chip}`,
                                         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(Icon, {
-                                            className: "h-4.5 w-4.5 sm:h-5 sm:w-5",
+                                            className: "h-4 w-4 sm:h-5 sm:w-5",
                                             strokeWidth: 2
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/dashboard/StatCard.js",
@@ -1105,7 +1105,8 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                         className: "min-w-0",
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                                className: "truncate text-xl font-semibold leading-tight tracking-tight text-foreground sm:text-2xl",
+                                                title: formattedValue,
+                                                className: "truncate text-base font-semibold leading-tight tracking-tight text-foreground sm:text-2xl",
                                                 children: formattedValue
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/dashboard/StatCard.js",
@@ -1113,11 +1114,11 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                                className: "truncate text-xs text-muted-foreground sm:text-sm",
+                                                className: "mt-1 line-clamp-2 min-h-8 whitespace-normal break-words text-[11px] leading-4 text-muted-foreground sm:min-h-0 sm:text-sm",
                                                 children: label
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/dashboard/StatCard.js",
-                                                lineNumber: 88,
+                                                lineNumber: 91,
                                                 columnNumber: 15
                                             }, this)
                                         ]
@@ -1139,20 +1140,20 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                         className: "h-3 w-3"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                                        lineNumber: 103,
+                                        lineNumber: 106,
                                         columnNumber: 17
                                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$trending$2d$down$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__TrendingDown$3e$__["TrendingDown"], {
                                         className: "h-3 w-3"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                                        lineNumber: 105,
+                                        lineNumber: 108,
                                         columnNumber: 17
                                     }, this),
                                     deltaLabel
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/dashboard/StatCard.js",
-                                lineNumber: 95,
+                                lineNumber: 98,
                                 columnNumber: 13
                             }, this)
                         ]
@@ -1161,7 +1162,7 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                         lineNumber: 78,
                         columnNumber: 9
                     }, this),
-                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    sparkData.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "mt-3 h-9 sm:h-10",
                         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$recharts$2f$es6$2f$component$2f$ResponsiveContainer$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["ResponsiveContainer"], {
                             width: "100%",
@@ -1189,8 +1190,8 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                                     stopOpacity: 0.35
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/dashboard/StatCard.js",
-                                                    lineNumber: 117,
-                                                    columnNumber: 19
+                                                    lineNumber: 121,
+                                                    columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("stop", {
                                                     offset: "100%",
@@ -1198,19 +1199,19 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                                     stopOpacity: 0
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/dashboard/StatCard.js",
-                                                    lineNumber: 118,
-                                                    columnNumber: 19
+                                                    lineNumber: 122,
+                                                    columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/dashboard/StatCard.js",
-                                            lineNumber: 116,
-                                            columnNumber: 17
+                                            lineNumber: 120,
+                                            columnNumber: 19
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                                        lineNumber: 115,
-                                        columnNumber: 15
+                                        lineNumber: 119,
+                                        columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$recharts$2f$es6$2f$cartesian$2f$Area$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Area"], {
                                         type: "monotone",
@@ -1222,24 +1223,24 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                         animationDuration: 800
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                                        lineNumber: 121,
-                                        columnNumber: 15
+                                        lineNumber: 125,
+                                        columnNumber: 17
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/dashboard/StatCard.js",
-                                lineNumber: 114,
-                                columnNumber: 13
+                                lineNumber: 118,
+                                columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/dashboard/StatCard.js",
-                            lineNumber: 113,
-                            columnNumber: 11
+                            lineNumber: 117,
+                            columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                        lineNumber: 112,
-                        columnNumber: 9
+                        lineNumber: 116,
+                        columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
