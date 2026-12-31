@@ -16,11 +16,13 @@ import {
 import axios from "axios";
 import { toast } from "sonner";
 import { PAYMENT_UPDATE_EVENT } from "@/app/components/ui/PaymentLiveFeed";
+import { useAuth } from "@/context/AuthProvider";
 
 // Kuch env files mein trailing slash hota hai; "//api" na bane isliye hatao
 const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || "").replace(/\/+$/, "");
 
 export default function OrdersPage() {
+  const { hasPermission } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -316,7 +318,7 @@ export default function OrdersPage() {
         </div>
 
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap xl:w-auto xl:justify-end">
-          <button
+          {hasPermission("orders.process") && <button
             type="button"
             onClick={handleSyncPayment}
             disabled={!!bulkLoading}
@@ -324,18 +326,18 @@ export default function OrdersPage() {
           >
             <RefreshCw size={17} className={bulkLoading === "payment" ? "animate-spin" : ""} />
             Sync PayU Payments
-          </button>
+          </button>}
 
-          <button
+          {hasPermission("orders.process") && <button
             type="button"
             onClick={handleSyncStatus}
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:px-4 sm:text-sm"
           >
             <RefreshCw size={17} />
             Sync AWB
-          </button>
+          </button>}
 
-          <button
+          {hasPermission("orders.process") && <button
             type="button"
             onClick={handleSyncAll}
             disabled={!!bulkLoading}
@@ -343,7 +345,7 @@ export default function OrdersPage() {
           >
             <RefreshCw size={17} className={bulkLoading === "shipping" ? "animate-spin" : ""} />
             Sync Shiprocket
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -403,6 +405,7 @@ export default function OrdersPage() {
                 <option value="paid">Paid</option>
                 <option value="pending">Pending</option>
                 <option value="failed">Failed</option>
+                <option value="refunded">Refunded</option>
               </select>
             </div>
 
@@ -431,6 +434,7 @@ export default function OrdersPage() {
                 <option value="on_the_way">On the Way</option>
                 <option value="delivered">Delivered</option>
                 <option value="cancelled">Cancelled</option>
+                <option value="refunded">Refunded</option>
               </select>
             </div>
 

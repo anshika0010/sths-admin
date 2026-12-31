@@ -3,8 +3,10 @@
 import AddBannerModal from "@/components/dashboard/AddBannerModel";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { useAuth } from "@/context/AuthProvider";
 
 export default function Banners (){
+  const { hasPermission, user } = useAuth();
      const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -100,7 +102,7 @@ export default function Banners (){
           </p>
         </div>
 
-        <button
+        {hasPermission("banners.create") && <button
           type="button"
           onClick={openCreateModal}
           className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 sm:w-auto cursor-pointer"
@@ -116,7 +118,7 @@ export default function Banners (){
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
           Add banner
-        </button>
+        </button>}
       </div>
 
       <div className="mt-5">
@@ -166,7 +168,7 @@ export default function Banners (){
                       </span>
 
                       <div className="absolute bottom-3 right-3 flex overflow-hidden rounded-full bg-white/90 text-xs font-medium shadow-sm">
-                        <button
+                        {hasPermission("banners.edit") && <button
                           type="button"
                           onClick={() => setFace(banner.id, "desktop")}
                           className={`px-3 py-1.5 transition cursor-pointer ${
@@ -176,8 +178,8 @@ export default function Banners (){
                           }`}
                         >
                           Desktop
-                        </button>
-                        <button
+                        </button>}
+                        {user?.role === "SUPER_ADMIN" && <button
                           type="button"
                           onClick={() => setFace(banner.id, "mobile")}
                           className={`px-3 py-1.5 transition cursor-pointer ${
@@ -187,7 +189,7 @@ export default function Banners (){
                           }`}
                         >
                           Mobile
-                        </button>
+                        </button>}
                       </div>
                     </div>
 

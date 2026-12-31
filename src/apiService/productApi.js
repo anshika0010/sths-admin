@@ -172,8 +172,8 @@ export const createProductFormData = (productData) => {
 
     if (featuredimg instanceof File) {
         formData.append("featuredimg", featuredimg);
-    } else if (featuredimg) {
-        formData.append("featuredimg", featuredimg);
+    } else {
+        formData.append("featuredimg", featuredimg || "");
     }
 
     if (Array.isArray(images)) {

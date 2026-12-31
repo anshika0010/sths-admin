@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import TableSkeleton from "@/app/components/ui/TableSkeleton";
 import DeleteConfirmDialog from "@/app/components/ui/DeleteConfirmDialog";
+import { useAuth } from "@/context/AuthProvider";
 
 import QuoteStatusBadge from "@/app/components/ui/business-quote/QuoteStatusBadge";
 import QuoteDetailDialog from "@/app/components/ui/business-quote/QuoteDetailDialog";
@@ -49,6 +50,7 @@ const STATUS_TABS = [
 const PAGE_SIZES = [10, 20, 50];
 
 export default function BusinessQuotesPage() {
+  const { hasPermission, user } = useAuth();
   const [status, setStatus] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -388,7 +390,7 @@ export default function BusinessQuotesPage() {
 
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
-                          <Button
+                          {user?.role === "SUPER_ADMIN" && <Button
                             variant="ghost"
                             size="icon-sm"
                             aria-label="View details"
@@ -398,7 +400,7 @@ export default function BusinessQuotesPage() {
                             }}
                           >
                             <Eye size={15} />
-                          </Button>
+                          </Button>}
                           <Button
                             variant="ghost"
                             size="icon-sm"
@@ -485,6 +487,8 @@ export default function BusinessQuotesPage() {
         onOpenChange={(open) => !open && setSelected(null)}
         onUpdated={handleUpdated}
         onDeleteRequest={(quote) => setToDelete(quote)}
+        canEdit={hasPermission("quotes.edit")}
+        canDelete={user?.role === "SUPER_ADMIN"}
       />
 
       <DeleteConfirmDialog

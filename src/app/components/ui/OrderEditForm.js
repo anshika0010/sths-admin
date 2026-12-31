@@ -12,6 +12,7 @@ import {
 
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthProvider";
 
 export default function OrderEditForm({
   open,
@@ -19,6 +20,9 @@ export default function OrderEditForm({
   order,
   onSave,
 }) {
+  const { hasPermission } = useAuth();
+  const canProcess = hasPermission("orders.process");
+  const canRefund = hasPermission("orders.refund");
   const [paymentStatus, setPaymentStatus] =
     useState("pending");
 
@@ -100,22 +104,22 @@ export default function OrderEditForm({
               }
               className="h-9 w-full rounded-md border bg-background px-3 text-sm"
             >
-              <option value="pending">
-                Pending
-              </option>
-
-              <option value="paid">
-                Paid
-              </option>
-
-              <option value="failed">
-                Failed
-              </option>
+              {canProcess ? (
+                <>
+                  <option value="pending">Pending</option>
+                  <option value="paid">Paid</option>
+                  <option value="partial_paid">Partially paid</option>
+                  <option value="failed">Failed</option>
+                </>
+              ) : (
+                <option value={order.paymentStatus}>{order.paymentStatus}</option>
+              )}
+              {canRefund && <option value="refunded">Refunded</option>}
             </select>
           </div>
 
           {/* Order Status */}
-          <div className="space-y-1.5">
+          {canProcess && <div className="space-y-1.5">
             <Label htmlFor="status">
               Order Status
             </Label>
@@ -151,8 +155,9 @@ export default function OrderEditForm({
               <option value="cancelled">
                 Cancelled
               </option>
+
             </select>
-          </div>
+          </div>}
 
           {/* Order Information */}
           <div className="space-y-2 rounded-md border p-3 text-sm">
@@ -202,7 +207,7 @@ export default function OrderEditForm({
 
           {/* Footer */}
           <DialogFooter className="flex-col gap-2 sm:flex-row">
-            <Button
+            {(canProcess || canRefund) && <Button
               type="button"
               variant="outline"
               onClick={() =>
@@ -211,7 +216,7 @@ export default function OrderEditForm({
               className="w-full sm:w-auto"
             >
               Cancel
-            </Button>
+            </Button>}
 
             <Button
               type="submit"

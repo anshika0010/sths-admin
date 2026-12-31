@@ -32,6 +32,7 @@ import {
 import DeleteConfirmDialog from "@/app/components/ui/DeleteConfirmDialog";
 import TableSkeleton from "@/app/components/ui/TableSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/context/AuthProvider";
 
 import {
   getBrands,
@@ -147,6 +148,7 @@ const steps = [
 ];
 
 export default function BrandsPage() {
+  const { hasPermission, user } = useAuth();
   const closeFromXRef = useRef(false);
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -852,7 +854,7 @@ export default function BrandsPage() {
           </p>
         </div>
 
-        <Button
+        {hasPermission("brands.create") && <Button
           onClick={handleAddClick}
           className="w-full sm:w-auto"
         >
@@ -861,7 +863,7 @@ export default function BrandsPage() {
             className="mr-1"
           />
           Add Brand
-        </Button>
+        </Button>}
       </div>
 
       {brands.length === 0 ? (
@@ -963,7 +965,7 @@ export default function BrandsPage() {
 
                     <td className="px-4 py-4">
                       <div className="flex justify-end gap-2">
-                        <Button
+                        {hasPermission("brands.edit") && <Button
                           variant="outline"
                           size="icon"
                           onClick={() =>
@@ -973,9 +975,9 @@ export default function BrandsPage() {
                           }
                         >
                           <Pencil size={16} />
-                        </Button>
+                        </Button>}
 
-                        <Button
+                        {user?.role === "SUPER_ADMIN" && <Button
                           variant="outline"
                           size="icon"
                           onClick={() =>
@@ -985,7 +987,7 @@ export default function BrandsPage() {
                           }
                         >
                           <Trash2 size={16} />
-                        </Button>
+                        </Button>}
                       </div>
                     </td>
                   </tr>
@@ -1244,7 +1246,7 @@ export default function BrandsPage() {
                     />
 
                     <p className="text-xs text-muted-foreground">
-                      PNG, JPG, WEBP or other
+                      PNG, JPG, WEBP, AVIF or other
                       image files. Maximum 5MB.
                     </p>
                   </div>

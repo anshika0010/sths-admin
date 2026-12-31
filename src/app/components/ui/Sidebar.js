@@ -6,9 +6,12 @@ import { usePathname } from "next/navigation";
 
 import { X } from "lucide-react";
 import { navGroups } from "./admin-navigation";
+import { useAuth } from "@/context/AuthProvider";
+import { hasNavigationPermission } from "./admin-navigation";
 
 export default function Sidebar({ open, onClose, collapsed = false }) {
   const pathname = usePathname();
+  const { user } = useAuth();
 
   function handleNavigation() {
     onClose?.();
@@ -38,12 +41,12 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
           ${open ? "translate-x-0" : "-translate-x-full"}
         `}
       >
-        <div className={`flex h-16 shrink-0 items-center justify-between border-b border-border px-5 ${collapsed ? "lg:justify-center lg:px-2" : ""}`}>
+        <div className={`flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border px-5 ${collapsed ? "lg:justify-center lg:px-2" : ""}`}>
           <Link
             href="/admin/dashboard"
             onClick={handleNavigation}
             aria-label="Shakti Tools admin dashboard"
-            className={`flex min-w-0 items-center justify-center ${collapsed ? "lg:flex-none" : ""}`}
+            className={`flex min-w-0 items-center justify-center gap-2 ${collapsed ? "lg:flex-none" : ""}`}
           >
             <span className={`hidden h-9 w-9 items-center justify-center rounded-xl bg-primary text-xs font-bold text-primary-foreground ${collapsed ? "lg:flex" : ""}`}>
                 ST
@@ -54,8 +57,13 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
               width={180}
               height={60}
               priority
-              className={`h-10 w-auto object-contain ${collapsed ? "lg:hidden" : ""}`}
+              className={`h-8 w-auto shrink-0 object-contain ${collapsed ? "lg:hidden" : ""}`}
             />
+            <span className={`w-[104px] text-left text-[11px] font-bold leading-tight text-black ${collapsed ? "lg:hidden" : ""}`}>
+              Shakti tools and
+              <br />
+              hardware store®
+            </span>
           </Link>
 
           <button
@@ -82,12 +90,12 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
               key={group.label}
               className={groupIndex > 0 ? (collapsed ? "mt-5 lg:mt-4" : "mt-7") : ""}
             >
-              <p className={`mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground ${collapsed ? "lg:sr-only" : ""}`}>
+              <p className={`mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-black ${collapsed ? "lg:sr-only" : ""}`}>
                 {group.label}
               </p>
 
               <div className={`space-y-1 ${collapsed ? "lg:space-y-2" : ""}`}>
-                {group.items.map((item) => {
+                {group.items.filter((item) => hasNavigationPermission(user, item.permission)).map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href;
 
@@ -102,14 +110,14 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
                       className={`
                         group relative flex items-center gap-3
                         rounded-[var(--radius-control)] px-3 py-2.5
-                        text-sm font-medium
+                        text-base font-medium
                         transition-colors duration-150
                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
                         ${collapsed ? "lg:justify-center lg:px-0" : ""}
                         ${
                           isActive
-                            ? "bg-primary/10 text-primary"
-                            : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                            ? "bg-primary/10 text-black"
+                            : "text-black hover:bg-accent hover:text-black"
                         }
                       `}
                     >
@@ -120,14 +128,7 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
                       <Icon
                         size={18}
                         strokeWidth={isActive ? 2.2 : 1.8}
-                        className={`
-                          shrink-0 transition-colors
-                          ${
-                            isActive
-                              ? "text-primary"
-                              : "text-muted-foreground group-hover:text-foreground"
-                          }
-                        `}
+                        className="shrink-0 text-black transition-colors"
                       />
 
                       <span className={`truncate ${collapsed ? "lg:hidden" : ""}`}>{item.label}</span>
@@ -146,12 +147,12 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
             </div>
 
             <div className={`min-w-0 ${collapsed ? "lg:hidden" : ""}`}>
-              <p className="truncate text-xs font-semibold text-foreground">
-                Admin
+              <p className="truncate text-sm font-semibold text-black">
+                {user?.name || "Admin"}
               </p>
 
-              <p className="truncate text-[11px] text-muted-foreground">
-                Store Manager
+              <p className="truncate text-xs text-black">
+                {user?.role === "SUPER_ADMIN" ? "Super Admin" : "Sub Admin"}
               </p>
             </div>
           </div>

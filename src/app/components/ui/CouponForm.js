@@ -30,6 +30,7 @@ import {
 import { getBrands } from "@/apiService/brandApi";
 import { getCategory } from "@/apiService/categoryApi";
 import { searchProduct } from "@/apiService/productApi";
+import { useAuth } from "@/context/AuthProvider";
 
 const emptyForm = {
   code: "",
@@ -264,6 +265,8 @@ export default function CouponForm({
   loadingOptions = false,
   onSearchProducts,
 }) {
+  const { hasPermission } = useAuth();
+  const canActivate = hasPermission("coupons.activate");
   const [form, setForm] = useState(emptyForm);
 
   const [localBrands, setLocalBrands] = useState([]);
@@ -883,9 +886,7 @@ export default function CouponForm({
               `${form.expiresAt}T23:59:59.000Z`
             ).toISOString(),
 
-      isActive: Boolean(
-        form.isActive
-      ),
+      ...(canActivate && { isActive: Boolean(form.isActive) }),
 
       showOnCheckout: Boolean(
         form.showOnCheckout
@@ -1678,29 +1679,20 @@ export default function CouponForm({
           </div>
 
           <div className="divide-y rounded-xl border">
-            <div className="flex items-center justify-between p-4">
-              <div>
-                <Label>
-                  Active
-                </Label>
-
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Enable this coupon.
-                </p>
+            {canActivate && (
+              <div className="flex items-center justify-between p-4">
+                <div>
+                  <Label>Active</Label>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Enable this coupon.
+                  </p>
+                </div>
+                <Switch
+                  checked={Boolean(form.isActive)}
+                  onCheckedChange={(value) => handleChange("isActive", value)}
+                />
               </div>
-
-              <Switch
-                checked={Boolean(
-                  form.isActive
-                )}
-                onCheckedChange={(value) =>
-                  handleChange(
-                    "isActive",
-                    value
-                  )
-                }
-              />
-            </div>
+            )}
 
             <div className="flex items-center justify-between p-4">
               <div>

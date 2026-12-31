@@ -26,7 +26,7 @@ import {
   Settings,
 } from "lucide-react";
 
-import { navGroups } from "./admin-navigation";
+import { hasNavigationPermission, navGroups } from "./admin-navigation";
 
 export default function Topbar({
   onMenuClick,
@@ -41,8 +41,10 @@ export default function Topbar({
 
   const initial =
     user?.name?.charAt(0)?.toUpperCase() || "A";
-  const currentPage = navGroups
+  const accessibleItems = navGroups
     .flatMap((group) => group.items)
+    .filter((item) => hasNavigationPermission(user, item.permission));
+  const currentPage = accessibleItems
     .find((item) => item.href === pathname);
   const pageTitle =
     currentPage?.label ||
@@ -54,11 +56,10 @@ export default function Topbar({
     const query = search.trim().toLowerCase();
     if (!query) return [];
 
-    return navGroups
-      .flatMap((group) => group.items)
+    return accessibleItems
       .filter((item) => item.label.toLowerCase().includes(query))
       .slice(0, 6);
-  }, [search]);
+  }, [accessibleItems, search]);
 
   function navigateToPage(href) {
     router.push(href);

@@ -11,6 +11,7 @@ export default function DashboardStats({
         <StatCard
           key={stat.id}
           {...stat}
+          labelOnTop
           isLoading={isLoading}
         />
       ))}

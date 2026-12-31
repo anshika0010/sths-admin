@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 
 const MAX_FILE_SIZE_MB = 5;
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
 const BANNERS_BASE_URL = `${process.env.NEXT_PUBLIC_BASE_URL}/api/banners/dashboard`;
 
@@ -20,7 +20,7 @@ function useImageField() {
     if (!selected) return;
 
     if (!ACCEPTED_TYPES.includes(selected.type)) {
-      setError("Please upload a JPG, PNG, or WEBP image.");
+      setError("Please upload a JPG, PNG, WEBP, or AVIF image.");
       return;
     }
 

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/context/AuthProvider";
 
 import { getStoreSettings, updateStoreSettings } from "@/apiService/storeSettingApi";
 
@@ -81,6 +82,7 @@ function Field({ label, hint, id, className = "", ...props }) {
 }
 
 export default function StoreSettingsPage() {
+  const { hasPermission } = useAuth();
   const [form, setForm] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -183,12 +185,13 @@ export default function StoreSettingsPage() {
           )}
         </div>
 
-        <Button type="submit" disabled={saving} className="h-9 self-start sm:self-auto">
+        {hasPermission("settings.edit") && <Button type="submit" disabled={saving} className="h-9 self-start sm:self-auto">
           {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
           {saving ? "Saving…" : "Save changes"}
-        </Button>
+        </Button>}
       </div>
 
+      <fieldset disabled={!hasPermission("settings.edit")} className="space-y-5">
       <Section icon={Phone} title="Contact" description="How customers reach you.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="storeName" label="Store name" value={form.storeName} onChange={set("storeName")} className="sm:col-span-2" />
@@ -322,13 +325,14 @@ export default function StoreSettingsPage() {
           ))}
         </div>
       </Section>
+      </fieldset>
 
-      <div className="flex justify-end">
+      {hasPermission("settings.edit") && <div className="flex justify-end">
         <Button type="submit" disabled={saving} className="h-9">
           {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
           {saving ? "Saving…" : "Save changes"}
         </Button>
-      </div>
+      </div>}
     </form>
   );
 }

@@ -10,6 +10,7 @@ import CouponTable from "@/app/components/ui/CouponTable";
 import CouponForm from "@/app/components/ui/CouponForm";
 import DeleteConfirmDialog from "@/app/components/ui/DeleteConfirmDialog";
 import TableSkeleton from "@/app/components/ui/TableSkeleton";
+import { useAuth } from "@/context/AuthProvider";
 
 import {
   getCoupon,
@@ -19,6 +20,7 @@ import {
 } from "@/apiService/couponApi";
 
 export default function CouponsPage() {
+  const { hasPermission } = useAuth();
   const [coupons, setCoupons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -29,10 +31,6 @@ export default function CouponsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [couponToDelete, setCouponToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    fetchCoupons();
-  }, []);
 
   async function fetchCoupons() {
     try {
@@ -64,6 +62,10 @@ export default function CouponsPage() {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    Promise.resolve().then(() => fetchCoupons());
+  }, []);
 
   function handleAddClick() {
     setEditingCoupon(null);
@@ -203,8 +205,9 @@ export default function CouponsPage() {
       expiresAt:
         formData.expiresAt || null,
 
-      isActive:
-        Boolean(formData.isActive),
+      ...(hasPermission("coupons.activate") && {
+        isActive: Boolean(formData.isActive),
+      }),
 
       showOnCheckout:
         Boolean(formData.showOnCheckout),
@@ -360,7 +363,7 @@ export default function CouponsPage() {
           </p>
         </div>
 
-        <Button
+        {hasPermission("coupons.create") && <Button
           onClick={handleAddClick}
           className="w-full sm:w-auto"
         >
@@ -369,12 +372,12 @@ export default function CouponsPage() {
             className="mr-1"
           />
           Add Coupon
-        </Button>
+        </Button>}
       </div>
 
       {coupons.length === 0 ? (
         <div className="w-full rounded-lg border bg-white p-10 text-center text-sm text-muted-foreground">
-          No coupons yet. Click "Add Coupon"
+          No coupons yet. Click &quot;Add Coupon&quot;
           to create your first one.
         </div>
       ) : (

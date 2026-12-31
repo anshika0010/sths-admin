@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Star, Upload, X, Search, Loader2 } from "lucide-react";
 import { searchProduct, addReview } from "@/apiService/productApi";
+import { useAuth } from "@/context/AuthProvider";
 
 export default function ReviewAddPage() {
+  const { hasPermission } = useAuth();
   const [productQuery, setProductQuery] = useState("");
   const [products, setProducts] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -183,7 +185,7 @@ export default function ReviewAddPage() {
                     </div>
                   </div>
 
-                  <button
+                  {hasPermission("reviews.create") && <button
                     type="button"
                     onClick={() => {
                       setSelectedProduct(null);
@@ -192,7 +194,7 @@ export default function ReviewAddPage() {
                     className="rounded-xl p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
                   >
                     <X size={18} />
-                  </button>
+                  </button>}
                 </div>
               ) : (
                 <div className="relative">
@@ -345,12 +347,12 @@ export default function ReviewAddPage() {
                 </span>
 
                 <span className="mt-1 text-xs text-muted-foreground">
-                  PNG, JPG or WEBP
+                  PNG, JPG, WEBP or AVIF
                 </span>
 
                 <input
                   type="file"
-                  accept="image/png,image/jpeg,image/webp"
+                  accept="image/png,image/jpeg,image/webp,image/avif"
                   multiple
                   onChange={handleImages}
                   className="hidden"

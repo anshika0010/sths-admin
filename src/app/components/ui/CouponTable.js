@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/context/AuthProvider";
 import {
   Pencil,
   Trash2,
@@ -26,6 +27,7 @@ export default function CouponTable({
   onEdit,
   onDelete,
 }) {
+  const { hasPermission, user } = useAuth();
   if (!coupons.length) {
     return (
       <p className="p-6 text-center text-muted-foreground">
@@ -143,7 +145,7 @@ export default function CouponTable({
 
             <td className="whitespace-nowrap p-3">
               <div className="flex justify-end gap-2">
-                <Button
+                {hasPermission("coupons.edit") && <Button
                   variant="ghost"
                   size="icon"
                   onClick={() =>
@@ -151,9 +153,9 @@ export default function CouponTable({
                   }
                 >
                   <Pencil size={16} />
-                </Button>
+                </Button>}
 
-                <Button
+                {user?.role === "SUPER_ADMIN" && <Button
                   variant="ghost"
                   size="icon"
                   onClick={() =>
@@ -164,7 +166,7 @@ export default function CouponTable({
                     size={16}
                     className="text-red-500"
                   />
-                </Button>
+                </Button>}
               </div>
             </td>
           </tr>

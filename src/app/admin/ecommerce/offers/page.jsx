@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
+import { useAuth } from "@/context/AuthProvider";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE;
 
@@ -22,6 +23,7 @@ const EMPTY_FORM = {
 };
 
 export default function OffersManager() {
+  const { hasPermission, user } = useAuth();
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -92,7 +94,7 @@ export default function OffersManager() {
         freeQuantity: Number(form.freeQuantity) || 1,
         startsAt: form.startsAt || null,
         endsAt: form.endsAt || null,
-        isActive: form.isActive,
+        ...(hasPermission("offers.activate") && { isActive: form.isActive }),
       };
 
       if (form.id) {
@@ -145,12 +147,12 @@ export default function OffersManager() {
             Manage "Buy X Get Y Free" offers — same product (BOGO) or cross-product bundles.
           </p>
         </div>
-        <button
+        {hasPermission("offers.create") && <button
           onClick={openCreateModal}
           className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-md transition-colors"
         >
           + Create Offer
-        </button>
+        </button>}
       </div>
 
       <div className="max-w-6xl mx-auto p-6">
@@ -225,7 +227,7 @@ export default function OffersManager() {
                       )}
                     </td>
                     <td className="px-5 py-4">
-                      <button
+                      {hasPermission("offers.activate") ? <button
                         onClick={() => handleToggleActive(offer)}
                         className={`text-xs font-medium px-3 py-1 rounded-full ${
                           offer.isActive
@@ -234,21 +236,25 @@ export default function OffersManager() {
                         }`}
                       >
                         {offer.isActive ? "Active" : "Inactive"}
-                      </button>
+                      </button> : (
+                        <span className="text-xs font-medium text-gray-600">
+                          {offer.isActive ? "Active" : "Inactive"}
+                        </span>
+                      )}
                     </td>
                     <td className="px-5 py-4 text-right space-x-3">
-                      <button
+                      {hasPermission("offers.edit") && <button
                         onClick={() => openEditModal(offer)}
                         className="text-indigo-600 hover:text-indigo-800 text-xs font-medium"
                       >
                         Edit
-                      </button>
-                      <button
+                      </button>}
+                      {user?.role === "SUPER_ADMIN" && <button
                         onClick={() => handleDelete(offer.id)}
                         className="text-red-500 hover:text-red-700 text-xs font-medium"
                       >
                         Delete
-                      </button>
+                      </button>}
                     </td>
                   </tr>
                 ))}
@@ -266,6 +272,7 @@ export default function OffersManager() {
           onClose={() => setShowModal(false)}
           saving={saving}
           error={formError}
+          canActivate={hasPermission("offers.activate")}
         />
       )}
 
@@ -283,7 +290,7 @@ export default function OffersManager() {
 }
 
 // ---- Modal: Create / Edit Offer ----
-function OfferFormModal({ form, setForm, onSave, onClose, saving, error }) {
+function OfferFormModal({ form, setForm, onSave, onClose, saving, error, canActivate }) {
   const isEdit = !!form.id;
 
   return (
@@ -361,14 +368,14 @@ function OfferFormModal({ form, setForm, onSave, onClose, saving, error }) {
             </Field>
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          {canActivate && <label className="flex items-center gap-2 text-sm text-gray-700">
             <input
               type="checkbox"
               checked={form.isActive}
               onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
             />
             Active
-          </label>
+          </label>}
 
           {error && <p className="text-sm text-red-500">{error}</p>}
 

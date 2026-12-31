@@ -20,6 +20,7 @@ import ProductForm from "@/app/components/ui/ProductForm";
 import DeleteConfirmDialog from "@/app/components/ui/DeleteConfirmDialog";
 import TableSkeleton from "@/app/components/ui/TableSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/context/AuthProvider";
 
 import {
   getProduct,
@@ -62,6 +63,7 @@ function toStringOrNull(value) {
 }
 
 export default function ProductsPage() {
+  const { hasPermission } = useAuth();
   const [products, setProducts] = useState([]);
   const [updatingStatusId, setUpdatingStatusId] =
   useState(null);
@@ -725,14 +727,14 @@ return;
           </p>
         </div>
 
-        <Button
+        {hasPermission("products.create") && <Button
           onClick={handleAddClick}
           className="w-full sm:w-auto"
           disabled={saving}
         >
           <Plus size={16} className="mr-1" />
           Add Product
-        </Button>
+        </Button>}
       </div>
 
 

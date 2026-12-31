@@ -7,7 +7,7 @@ import {
 } from "@/apiService/featuredBanerApi";
 
 const MAX_FILE_SIZE_MB = 5;
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
 function useImageField() {
   const [file, setFile] = useState(null);
@@ -21,7 +21,7 @@ function useImageField() {
     if (!selected) return;
 
     if (!ACCEPTED_TYPES.includes(selected.type)) {
-      setError("Please upload a JPG, PNG, or WEBP image.");
+      setError("Please upload a JPG, PNG, WEBP, or AVIF image.");
       return;
     }
 
@@ -466,7 +466,7 @@ export default function AddBannerModal({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <ImageDropzone
                   label="Main image"
-                  hint="JPG, PNG or WEBP • Max 5MB"
+                  hint="JPG, PNG, WEBP or AVIF • Max 5MB"
                   field={desktopImage}
                   onError={setError}
                   required
@@ -474,7 +474,7 @@ export default function AddBannerModal({
 
                 <ImageDropzone
                   label="Mobile image"
-                  hint="Optional • JPG, PNG or WEBP"
+                  hint="Optional • JPG, PNG, WEBP or AVIF"
                   field={mobileImage}
                   onError={setError}
                 />

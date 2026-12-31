@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthProvider";
 
 import {
   Table,
@@ -15,6 +16,7 @@ import {
 import {
   Eye,
   Pencil,
+  Trash2,
 } from "lucide-react";
 
 import { getAvatarColor } from "@/lib/avatarColor";
@@ -25,6 +27,7 @@ export default function CustomerTable({
   onEdit,
   onDelete,
 }) {
+  const { hasPermission, user } = useAuth();
   return (
     <Table className="min-w-[850px]">
       <TableHeader>
@@ -122,23 +125,31 @@ export default function CustomerTable({
 
             <TableCell className="text-right">
               <div className="flex justify-end gap-1">
-                <Button
+                {hasPermission("customers.view") && <Button
                   size="icon"
                   variant="ghost"
                   onClick={() => onView(customer)}
                   aria-label={`View ${customer.name}`}
                 >
                   <Eye size={16} />
-                </Button>
+                </Button>}
+                {user?.role === "SUPER_ADMIN" && <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => onDelete(customer)}
+                  aria-label={`Delete ${customer.name}`}
+                >
+                  <Trash2 size={16} />
+                </Button>}
 
-                <Button
+                {hasPermission("customers.edit") && <Button
                   size="icon"
                   variant="ghost"
                   onClick={() => onEdit(customer)}
                   aria-label={`Edit ${customer.name}`}
                 >
                   <Pencil size={16} />
-                </Button>
+                </Button>}
               </div>
             </TableCell>
           </TableRow>

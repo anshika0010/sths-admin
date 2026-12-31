@@ -23,6 +23,7 @@ import { getBrands } from "@/apiService/brandApi";
 import { getCategory } from "@/apiService/categoryApi";
 import { getAttribute } from "@/apiService/attributeApi";
 import { checkSkuExists } from "@/apiService/productApi";
+import { useAuth } from "@/context/AuthProvider";
 import { toast } from "sonner";
 import {
   DndContext,
@@ -1026,7 +1027,8 @@ function validateBasicInfo(
 }
 
 function validateVariants(
-  variants
+  variants,
+  canManagePrices = true
 ) {
   return (variants || []).map(
     (variant) => {
@@ -1038,15 +1040,13 @@ function validateVariants(
           ? NaN
           : Number(variant.price);
 
-      if (
-        Number.isNaN(price) ||
-        price <= 0
-      ) {
+      if (canManagePrices && (Number.isNaN(price) || price <= 0)) {
         errors.price =
           "Price must be greater than 0.";
       }
 
       if (
+        canManagePrices &&
         variant.discountedPrice !==
         "" &&
         variant.discountedPrice !==
@@ -1403,6 +1403,8 @@ export default function ProductForm({
   onSave,
   saving,
 }) {
+  const { hasPermission } = useAuth();
+  const canManagePrices = hasPermission("products.price");
 
   const [removeVariantConfirm, setRemoveVariantConfirm] = useState(null);
 
@@ -2441,7 +2443,7 @@ function cancelCloseForm() {
     });
 
     if (!validFiles.length) {
-      alert("Please select valid images (JPG, PNG, WEBP) under 5MB.");
+      alert("Please select valid images (JPG, JPEG, PNG, WEBP, AVIF) under 5MB.");
       event.target.value = "";
       return;
     }
@@ -2613,7 +2615,8 @@ function cancelCloseForm() {
     if (currentStep === 3) {
       const variantErrors =
         validateVariants(
-          form.variants
+          form.variants,
+          canManagePrices
         );
 
       if (
@@ -2734,7 +2737,8 @@ function cancelCloseForm() {
 
     const variantErrors =
       validateVariants(
-        form.variants
+        form.variants,
+        canManagePrices
       );
 
     const seoErrors =
@@ -3783,12 +3787,12 @@ function cancelCloseForm() {
                 </span>
 
                 <span className="mt-1 text-xs text-muted-foreground">
-                  JPG, PNG, WEBP · up to 5MB
+                  JPG, JPEG, PNG, WEBP, AVIF · up to 5MB
                 </span>
 
                 <input
                   type="file"
-                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif"
                   className="hidden"
                   onChange={
                     handleFeaturedImage
@@ -3806,7 +3810,7 @@ function cancelCloseForm() {
 
               <input
                 type="file"
-                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif"
                 className="hidden"
                 onChange={
                   handleFeaturedImage
@@ -3834,7 +3838,7 @@ function cancelCloseForm() {
 
               <input
                 type="file"
-                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif"
                 multiple
                 className="hidden"
                 onChange={
@@ -3939,15 +3943,23 @@ function cancelCloseForm() {
 
         <div className={`space-y-5 rounded-2xl border p-5 ${accent.border}`}>
           <div className="grid gap-5 sm:grid-cols-3">
-            {numberField("price", "Price (MRP)", {
-              required: true,
-              placeholder: "999",
-              error: variantErrors.price,
-            })}
-            {numberField("discountedPrice", "Discounted Price", {
-              placeholder: "799",
-              error: variantErrors.discountedPrice,
-            })}
+            {canManagePrices ? (
+              <>
+                {numberField("price", "Price (MRP)", {
+                  required: true,
+                  placeholder: "999",
+                  error: variantErrors.price,
+                })}
+                {numberField("discountedPrice", "Discounted Price", {
+                  placeholder: "799",
+                  error: variantErrors.discountedPrice,
+                })}
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground sm:col-span-2">
+                Prices and discounts are managed by a Super Admin. New products will be saved as drafts.
+              </p>
+            )}
             {numberField("stockQuantity", "Stock Quantity", {
               required: true,
               placeholder: "20",

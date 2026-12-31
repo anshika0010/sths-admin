@@ -57,12 +57,14 @@ import {
 import axios from "axios";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/context/AuthProvider";
 
 const paymentColors = {
   partial_paid: "border-blue-200 bg-blue-50 text-blue-700",
   paid: "border-green-200 bg-green-50 text-green-700",
   pending: "border-amber-200 bg-amber-50 text-amber-700",
   failed: "border-red-200 bg-red-50 text-red-700",
+  refunded: "border-orange-200 bg-orange-50 text-orange-700",
 };
 
 const statusColors = {
@@ -73,6 +75,7 @@ const statusColors = {
   on_the_way: "border-blue-200 bg-blue-50 text-blue-700",
   delivered: "border-green-200 bg-green-50 text-green-700",
   cancelled: "border-red-200 bg-red-50 text-red-700",
+  refunded: "border-orange-200 bg-orange-50 text-orange-700",
 };
 
 const badgeClassName =
@@ -114,6 +117,8 @@ export default function OrderTable({
   onDelete,
   onOrderClick,
 }) {
+  const { hasPermission } = useAuth();
+  const canProcessOrders = hasPermission("orders.process");
   // Shiprocket: Ship Now -> couriers (rate ke saath) -> confirm -> ship
   const [courierDialogOpen, setCourierDialogOpen] = useState(false);
   const [courierInfo, setCourierInfo] = useState(null); // serviceability response
@@ -336,6 +341,9 @@ export default function OrderTable({
     }
 
     if (order.shipmentStatus === "not_shipped") {
+      if (!canProcessOrders) {
+        return <span className="text-sm text-muted-foreground">Not shipped</span>;
+      }
       return (
         <button
           type="button"
@@ -367,7 +375,7 @@ export default function OrderTable({
           <span className={`${badgeClassName} border-slate-200 bg-slate-100 text-slate-600`}>
             Cancelled
           </span>
-        ) : (
+        ) : canProcessOrders ? (
           <button
             type="button"
             onClick={(event) => {
@@ -378,7 +386,7 @@ export default function OrderTable({
           >
             Cancel shipment
           </button>
-        )}
+        ) : null}
       </div>
     );
   };
@@ -1239,7 +1247,7 @@ export default function OrderTable({
                   </div>
                 )}
 
-                {shipmentDetails.shipmentStatus === "cancelled" ? (
+                {shipmentDetails.shipmentStatus === "cancelled" && canProcessOrders ? (
                   <div className="mt-4 border-t pt-4">
                     <Button
                       type="button"
@@ -1258,7 +1266,7 @@ export default function OrderTable({
                 ) : (
                   shipmentDetails.awbCode && (
                     <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
-                      {[
+                      {canProcessOrders && [
                         ["label", "labelUrl", "Label"],
                         ["manifest", "manifestUrl", "Manifest"],
                         ["invoice", "invoiceUrl", "Invoice"],
@@ -1281,7 +1289,7 @@ export default function OrderTable({
                         </Button>
                       ))}
 
-                      {!shipmentDetails.pickupScheduledAt && (
+                      {canProcessOrders && !shipmentDetails.pickupScheduledAt && (
                         <Button
                           type="button"
                           variant="outline"

@@ -36,7 +36,7 @@ const ICON_STYLES = {
   },
 };
 
-function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, isLoading }) {
+function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, isLoading, labelOnTop = false }) {
   const Icon = ICONS[icon] ?? Package;
   const style = ICON_STYLES[icon] ?? ICON_STYLES.package;
   const isUp = trend === "up";
@@ -75,6 +75,12 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
       />
 
       <CardContent className="relative px-3 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-6">
+        {labelOnTop && (
+          <p className="mb-3 text-sm font-semibold text-black">
+            {label}
+          </p>
+        )}
+
         <div className="flex min-w-0 items-start justify-between gap-2 sm:gap-3">
           <div className="flex min-w-0 items-start gap-2 sm:gap-3">
             <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 sm:h-10 sm:w-10 sm:rounded-xl ${style.chip}`}>
@@ -88,9 +94,11 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
               >
                 {formattedValue}
               </p>
-              <p className="mt-1 line-clamp-2 min-h-8 whitespace-normal break-words text-[11px] leading-4 text-muted-foreground sm:min-h-0 sm:text-sm">
-                {label}
-              </p>
+              {!labelOnTop && (
+                <p className="mt-1 line-clamp-2 min-h-8 whitespace-normal break-words text-[11px] leading-4 text-muted-foreground sm:min-h-0 sm:text-sm">
+                  {label}
+                </p>
+              )}
             </div>
           </div>
 

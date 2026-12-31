@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
+import { useAuth } from "@/context/AuthProvider";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE;
 
@@ -34,6 +35,7 @@ const EMPTY_FORM = {
 };
 
 export default function PageSeoManager() {
+  const { hasPermission, user } = useAuth();
   const [pages, setPages] = useState([]);
   const [selectedPage, setSelectedPage] = useState(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
@@ -179,12 +181,12 @@ const handleDeletePage = async (pageKey, e) => {
           <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
               <span className="text-sm font-medium text-gray-700">Pages</span>
-              <button
+              {hasPermission("settings.edit") && <button
                 onClick={() => setShowAddModal(true)}
                 className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
               >
                 + Add Page
-              </button>
+              </button>}
             </div>
 
             {loadingPages ? (
@@ -213,13 +215,13 @@ const handleDeletePage = async (pageKey, e) => {
                       </p>
                       <p className="text-xs text-gray-400 truncate">/{p.pageKey}</p>
                     </div>
-                    <button
+                    {user?.role === "SUPER_ADMIN" && <button
                       onClick={(e) => handleDeletePage(p.pageKey, e)}
                       className=" text-gray-400 hover:text-red-500 text-xs shrink-0 ml-2 transition-opacity"
                       title="Delete page"
                     >
                       ✕
-                    </button>
+                    </button>}
                   </li>
                 ))}
               </ul>
@@ -243,13 +245,13 @@ const handleDeletePage = async (pageKey, e) => {
                   </h2>
                   <p className="text-xs text-gray-400">/{selectedPage}</p>
                 </div>
-                <button
+                {hasPermission("settings.edit") && <button
                   type="submit"
                   disabled={saving}
                   className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2 rounded-md transition-colors"
                 >
                   {saving ? "Saving..." : "Save Changes"}
-                </button>
+                </button>}
               </div>
 
               {/* Tabs */}

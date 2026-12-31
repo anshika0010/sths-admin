@@ -6,8 +6,10 @@ import {
   getFeaturedBanner,
   deleteFeaturedBanner,
 } from "@/apiService/featuredBanerApi";
+import { useAuth } from "@/context/AuthProvider";
 
 export default function Banners() {
+  const { hasPermission, user } = useAuth();
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -137,7 +139,7 @@ export default function Banners() {
           </p>
         </div>
 
-        <button
+        {hasPermission("banners.create") && <button
           type="button"
           onClick={openCreateModal}
           className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 sm:w-auto"
@@ -158,7 +160,7 @@ export default function Banners() {
           </svg>
 
           Add Banner
-        </button>
+        </button>}
       </div>
 
       <div className="mt-5">
@@ -176,13 +178,13 @@ export default function Banners() {
               {error}
             </p>
 
-            <button
+            {hasPermission("banners.create") && <button
               type="button"
               onClick={fetchBanners}
               className="mt-3 cursor-pointer rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
             >
               Try Again
-            </button>
+            </button>}
           </div>
         ) : banners.length === 0 ? (
           <div className="rounded-xl border border-dashed border-gray-200 px-4 py-12 text-center">
@@ -221,13 +223,13 @@ export default function Banners() {
               Add a banner to get started.
             </p>
 
-            <button
+            {hasPermission("banners.edit") && <button
               type="button"
               onClick={openCreateModal}
               className="mt-4 cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
             >
               Add Banner
-            </button>
+            </button>}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -287,7 +289,7 @@ export default function Banners() {
 
                       {banner.mobileImage && (
                         <div className="absolute bottom-3 right-3 flex overflow-hidden rounded-full bg-white/90 text-xs font-medium shadow-sm">
-                          <button
+                          {user?.role === "SUPER_ADMIN" && <button
                             type="button"
                             onClick={() =>
                               setImageType(
@@ -302,7 +304,7 @@ export default function Banners() {
                             }`}
                           >
                             Desktop
-                          </button>
+                          </button>}
 
                           <button
                             type="button"

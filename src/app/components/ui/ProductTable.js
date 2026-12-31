@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthProvider";
 
 import {
   Table,
@@ -295,6 +296,7 @@ export default function ProductTable({
   onStatusChange,
   updatingStatusId = null,
 }) {
+  const { hasPermission, user } = useAuth();
   const safeProducts = Array.isArray(products)
     ? products
     : [];
@@ -688,7 +690,7 @@ export default function ProductTable({
         : "inactive"
     }
     disabled={
-      updatingStatusId === product.id
+      updatingStatusId === product.id || !hasPermission("products.edit")
     }
     onValueChange={(newStatus) => {
       if (newStatus !== productStatus) {
@@ -746,7 +748,7 @@ export default function ProductTable({
 
                   <TableCell className="pr-5 py-4">
                     <div className="flex items-center justify-end gap-1.5">
-                      <Button
+                      {hasPermission("products.edit") && <Button
                         type="button"
                         size="icon"
                         variant="ghost"
@@ -772,9 +774,9 @@ export default function ProductTable({
                           size={15}
                           strokeWidth={2}
                         />
-                      </Button>
+                      </Button>}
 
-                      <Button
+                      {user?.role === "SUPER_ADMIN" && <Button
                         type="button"
                         size="icon"
                         variant="ghost"
@@ -800,7 +802,7 @@ export default function ProductTable({
                           size={15}
                           strokeWidth={2}
                         />
-                      </Button>
+                      </Button>}
                     </div>
                   </TableCell>
                 </TableRow>

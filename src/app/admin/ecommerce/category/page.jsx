@@ -29,6 +29,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/context/AuthProvider";
 
 const createEmptySeo = () => ({
   title: "",
@@ -69,6 +70,7 @@ const emptyCategory = {
 };
 
 export default function CategoriesPage() {
+  const { hasPermission, user } = useAuth();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -1077,7 +1079,7 @@ export default function CategoriesPage() {
 
               <td className="px-4 py-4">
                 <div className="flex items-center justify-end gap-2">
-                  <Button
+                  {hasPermission("categories.edit") && <Button
                     type="button"
                     variant="outline"
                     size="sm"
@@ -1094,9 +1096,9 @@ export default function CategoriesPage() {
                     <span className="hidden lg:inline">
                       Add Sub
                     </span>
-                  </Button>
+                  </Button>}
 
-                  <Button
+                  {user?.role === "SUPER_ADMIN" && <Button
                     type="button"
                     variant="outline"
                     size="icon"
@@ -1109,9 +1111,9 @@ export default function CategoriesPage() {
                     aria-label="Edit category"
                   >
                     <Pencil size={16} />
-                  </Button>
+                  </Button>}
 
-                  <Button
+                  {hasPermission("categories.create") && <Button
                     type="button"
                     variant="outline"
                     size="icon"
@@ -1126,7 +1128,7 @@ export default function CategoriesPage() {
                     aria-label="Delete category"
                   >
                     <Trash2 size={16} />
-                  </Button>
+                  </Button>}
                 </div>
               </td>
             </tr>
@@ -1497,7 +1499,7 @@ export default function CategoriesPage() {
                           </p>
 
                           <p className="mt-1 text-xs text-muted-foreground">
-                            PNG, JPG, WEBP — max
+                            PNG, JPG, WEBP, AVIF — max
                             5MB
                           </p>
 

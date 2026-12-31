@@ -66,7 +66,7 @@ function DashboardPage() {
                 "DashboardPage.useEffect": async ()=>{
                     try {
                         const token = sessionStorage.getItem("shaktitools_admin_token");
-                        const response = await __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$axios$2f$lib$2f$axios$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].get(`${("TURBOPACK compile-time value", "http://localhost:5001")}/api/products/top-selling`, {
+                        const response = await __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$axios$2f$lib$2f$axios$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].get(`${("TURBOPACK compile-time value", "http://localhost:5001")}/api/products/dashboard/top-selling`, {
                             headers: {
                                 "Content-Type": "application/json",
                                 Authorization: `Bearer ${token}`
@@ -117,11 +117,11 @@ function DashboardPage() {
     const stats = dashboardData.stats;
     const statsData = [
         {
-            id: "products",
-            label: "Total Products",
-            value: stats?.totalProducts || 0,
-            formattedValue: String(stats?.totalProducts || 0),
-            icon: "package",
+            id: "payment",
+            label: "Total Payment Received",
+            value: Number(stats?.totalPaymentReceived || 0),
+            formattedValue: `₹${Number(stats?.totalPaymentReceived || 0).toFixed(2)}`,
+            icon: "credit-card",
             sparkline: []
         },
         {
@@ -133,11 +133,11 @@ function DashboardPage() {
             sparkline: []
         },
         {
-            id: "users",
-            label: "Total Users",
-            value: stats?.totalUsers || 0,
-            formattedValue: String(stats?.totalUsers || 0),
-            icon: "users",
+            id: "fullyPaidOrders",
+            label: "Fully Paid Orders",
+            value: stats?.fullyPaidOrders || 0,
+            formattedValue: String(stats?.fullyPaidOrders || 0),
+            icon: "cart",
             sparkline: []
         },
         {
@@ -149,11 +149,11 @@ function DashboardPage() {
             sparkline: []
         },
         {
-            id: "payment",
-            label: "Total Payment Received",
-            value: Number(stats?.totalPaymentReceived || 0),
-            formattedValue: `₹${Number(stats?.totalPaymentReceived || 0).toFixed(2)}`,
-            icon: "credit-card",
+            id: "products",
+            label: "Total Products",
+            value: stats?.totalProducts || 0,
+            formattedValue: String(stats?.totalProducts || 0),
+            icon: "package",
             sparkline: []
         },
         {
@@ -162,6 +162,14 @@ function DashboardPage() {
             value: stats?.lowStockVariants || 0,
             formattedValue: String(stats?.lowStockVariants || 0),
             icon: "alert-triangle",
+            sparkline: []
+        },
+        {
+            id: "users",
+            label: "Total Users",
+            value: stats?.totalUsers || 0,
+            formattedValue: String(stats?.totalUsers || 0),
+            icon: "users",
             sparkline: []
         }
     ];
@@ -174,14 +182,14 @@ function DashboardPage() {
                 onPeriodChange: setPeriod
             }, void 0, false, {
                 fileName: "[project]/src/app/admin/dashboard/page.js",
-                lineNumber: 158,
+                lineNumber: 161,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$dashboard$2f$DashboardStats$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
                 stats: statsData
             }, void 0, false, {
                 fileName: "[project]/src/app/admin/dashboard/page.js",
-                lineNumber: 164,
+                lineNumber: 167,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -191,26 +199,26 @@ function DashboardPage() {
                         items: dashboardData.recentOrders
                     }, void 0, false, {
                         fileName: "[project]/src/app/admin/dashboard/page.js",
-                        lineNumber: 173,
+                        lineNumber: 176,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$dashboard$2f$TopProducts$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
                         products: products
                     }, void 0, false, {
                         fileName: "[project]/src/app/admin/dashboard/page.js",
-                        lineNumber: 175,
+                        lineNumber: 178,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/admin/dashboard/page.js",
-                lineNumber: 172,
+                lineNumber: 175,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/app/admin/dashboard/page.js",
-        lineNumber: 157,
+        lineNumber: 160,
         columnNumber: 5
     }, this);
 }
@@ -686,6 +694,7 @@ function DashboardStats({ stats, isLoading = false }) {
         className: "grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4",
         children: stats.map((stat)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$dashboard$2f$StatCard$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
                 ...stat,
+                labelOnTop: true,
                 isLoading: isLoading
             }, stat.id, false, {
                 fileName: "[project]/src/components/dashboard/DashboardStats.js",
@@ -982,7 +991,7 @@ const ICON_STYLES = {
         glow: "5, 150, 105"
     }
 };
-function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, isLoading }) {
+function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, isLoading, labelOnTop = false }) {
     _s();
     const Icon = ICONS[icon] ?? __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$package$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__Package$3e$__["Package"];
     const style = ICON_STYLES[icon] ?? ICON_STYLES.package;
@@ -1080,6 +1089,14 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$card$2e$jsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["CardContent"], {
                 className: "relative px-3 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-6",
                 children: [
+                    labelOnTop && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                        className: "mb-3 text-sm font-semibold text-black",
+                        children: label
+                    }, void 0, false, {
+                        fileName: "[project]/src/components/dashboard/StatCard.js",
+                        lineNumber: 79,
+                        columnNumber: 11
+                    }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "flex min-w-0 items-start justify-between gap-2 sm:gap-3",
                         children: [
@@ -1093,12 +1110,12 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                             strokeWidth: 2
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/dashboard/StatCard.js",
-                                            lineNumber: 81,
+                                            lineNumber: 87,
                                             columnNumber: 15
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                                        lineNumber: 80,
+                                        lineNumber: 86,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1110,27 +1127,27 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                                 children: formattedValue
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/dashboard/StatCard.js",
-                                                lineNumber: 85,
+                                                lineNumber: 91,
                                                 columnNumber: 15
                                             }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                            !labelOnTop && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                                 className: "mt-1 line-clamp-2 min-h-8 whitespace-normal break-words text-[11px] leading-4 text-muted-foreground sm:min-h-0 sm:text-sm",
                                                 children: label
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/dashboard/StatCard.js",
-                                                lineNumber: 91,
-                                                columnNumber: 15
+                                                lineNumber: 98,
+                                                columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                                        lineNumber: 84,
+                                        lineNumber: 90,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/dashboard/StatCard.js",
-                                lineNumber: 79,
+                                lineNumber: 85,
                                 columnNumber: 11
                             }, this),
                             deltaLabel && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1140,26 +1157,26 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                         className: "h-3 w-3"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                                        lineNumber: 106,
+                                        lineNumber: 114,
                                         columnNumber: 17
                                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$trending$2d$down$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$export__default__as__TrendingDown$3e$__["TrendingDown"], {
                                         className: "h-3 w-3"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                                        lineNumber: 108,
+                                        lineNumber: 116,
                                         columnNumber: 17
                                     }, this),
                                     deltaLabel
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/dashboard/StatCard.js",
-                                lineNumber: 98,
+                                lineNumber: 106,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                        lineNumber: 78,
+                        lineNumber: 84,
                         columnNumber: 9
                     }, this),
                     sparkData.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1190,7 +1207,7 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                                     stopOpacity: 0.35
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/dashboard/StatCard.js",
-                                                    lineNumber: 121,
+                                                    lineNumber: 129,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("stop", {
@@ -1199,18 +1216,18 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                                     stopOpacity: 0
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/dashboard/StatCard.js",
-                                                    lineNumber: 122,
+                                                    lineNumber: 130,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/dashboard/StatCard.js",
-                                            lineNumber: 120,
+                                            lineNumber: 128,
                                             columnNumber: 19
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                                        lineNumber: 119,
+                                        lineNumber: 127,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$recharts$2f$es6$2f$cartesian$2f$Area$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Area"], {
@@ -1223,23 +1240,23 @@ function StatCard({ label, formattedValue, deltaLabel, trend, icon, sparkline, i
                                         animationDuration: 800
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                                        lineNumber: 125,
+                                        lineNumber: 133,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/dashboard/StatCard.js",
-                                lineNumber: 118,
+                                lineNumber: 126,
                                 columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/dashboard/StatCard.js",
-                            lineNumber: 117,
+                            lineNumber: 125,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/components/dashboard/StatCard.js",
-                        lineNumber: 116,
+                        lineNumber: 124,
                         columnNumber: 11
                     }, this)
                 ]
@@ -1461,7 +1478,7 @@ function StockReport({ items }) {
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$badge$2e$jsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Badge"], {
-                                                className: `whitespace-nowrap text-[10px] ${item.paymentStatus === "paid" ? "bg-green-100 text-green-700 hover:bg-green-100" : item.paymentStatus === "partial_paid" ? "bg-amber-100 text-amber-700 hover:bg-amber-100" : "bg-red-100 text-red-700 hover:bg-red-100"}`,
+                                                className: `whitespace-nowrap text-[10px] ${item.paymentStatus === "paid" ? "bg-green-100 text-green-700 hover:bg-green-100" : item.paymentStatus === "partial_paid" ? "bg-blue-100 text-blue-700 hover:bg-blue-100" : "bg-red-100 text-red-700 hover:bg-red-100"}`,
                                                 children: item.paymentStatus
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/dashboard/StockReport.js",
@@ -1641,7 +1658,7 @@ function StockReport({ items }) {
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$table$2e$jsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["TableCell"], {
                                                         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$badge$2e$jsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Badge"], {
-                                                            className: `whitespace-nowrap text-[10px] ${item.paymentStatus === "paid" ? "bg-green-100 text-green-700 hover:bg-green-100" : item.paymentStatus === "partial_paid" ? "bg-red-100 text-yellow-700 hover:bg-yellow-100" : "bg-red-100 text-red-700 hover:bg-red-100"}`,
+                                                            className: `whitespace-nowrap text-[10px] ${item.paymentStatus === "paid" ? "bg-green-100 text-green-700 hover:bg-green-100" : item.paymentStatus === "partial_paid" ? "bg-blue-100 text-blue-700 hover:bg-blue-100" : "bg-red-100 text-red-700 hover:bg-red-100"}`,
                                                             children: item.paymentStatus
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/dashboard/StockReport.js",
@@ -1662,7 +1679,7 @@ function StockReport({ items }) {
                                                         }) : "N/A"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/dashboard/StockReport.js",
-                                                        lineNumber: 172,
+                                                        lineNumber: 175,
                                                         columnNumber: 15
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$table$2e$jsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["TableCell"], {
@@ -1673,7 +1690,7 @@ function StockReport({ items }) {
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/dashboard/StockReport.js",
-                                                        lineNumber: 183,
+                                                        lineNumber: 186,
                                                         columnNumber: 15
                                                     }, this)
                                                 ]

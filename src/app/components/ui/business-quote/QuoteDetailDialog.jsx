@@ -108,6 +108,8 @@ export default function QuoteDetailDialog({
   onOpenChange,
   onUpdated,
   onDeleteRequest,
+  canEdit = false,
+  canDelete = false,
 }) {
   // Latest copy from GET /:id, tagged with the id it belongs to. Until it
   // arrives we show the row data passed in, so the dialog opens instantly.
@@ -287,7 +289,7 @@ export default function QuoteDetailDialog({
               Track where this request is in your sales pipeline.
             </p>
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {canEdit && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {QUOTE_STATUSES.map((status) => {
                 const meta = STATUS_META[status];
                 const active = quote.status === status;
@@ -315,20 +317,20 @@ export default function QuoteDetailDialog({
                   </button>
                 );
               })}
-            </div>
+            </div>}
           </section>
         </div>
 
         {/* Footer */}
         <div className="flex flex-col-reverse gap-2 border-t bg-slate-50/70 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <Button
+          {canDelete && <Button
             variant="destructive"
             onClick={() => onDeleteRequest?.(quote)}
             className="h-9"
           >
             <Trash2 size={15} />
             Delete Request
-          </Button>
+          </Button>}
 
           <Button variant="outline" onClick={() => onOpenChange(false)} className="h-9">
             Close

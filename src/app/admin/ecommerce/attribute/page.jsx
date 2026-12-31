@@ -25,6 +25,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/context/AuthProvider";
 
 const emptyAttribute = {
     name: "",
@@ -35,6 +36,7 @@ const emptyAttribute = {
 };
 
 export default function AttributesPage() {
+    const { hasPermission, user } = useAuth();
     const [attributes, setAttributes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -636,14 +638,14 @@ export default function AttributesPage() {
                         </p>
                     </div>
 
-                    <Button
+                    {hasPermission("attributes.create") && <Button
                         onClick={handleAddAttribute}
                         className="w-full gap-2 sm:w-auto"
                         disabled={saving}
                     >
                         <Plus size={17} />
                         Add Attribute
-                    </Button>
+                    </Button>}
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -866,7 +868,7 @@ export default function AttributesPage() {
 
                                                 <td className="px-4 py-4">
                                                     <div className="flex justify-end gap-2">
-                                                        <Button
+                                                        {hasPermission("attributes.edit") && <Button
                                                             type="button"
                                                             variant="outline"
                                                             size="icon"
@@ -878,9 +880,9 @@ export default function AttributesPage() {
                                                             disabled={saving}
                                                         >
                                                             <Pencil size={16} />
-                                                        </Button>
+                                                        </Button>}
 
-                                                        <Button
+                                                        {user?.role === "SUPER_ADMIN" && <Button
                                                             type="button"
                                                             variant="outline"
                                                             size="icon"
@@ -893,7 +895,7 @@ export default function AttributesPage() {
                                                             disabled={saving}
                                                         >
                                                             <Trash2 size={16} />
-                                                        </Button>
+                                                        </Button>}
                                                     </div>
                                                 </td>
                                             </tr>

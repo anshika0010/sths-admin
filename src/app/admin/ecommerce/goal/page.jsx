@@ -30,6 +30,7 @@ import {
 import DeleteConfirmDialog from "@/app/components/ui/DeleteConfirmDialog";
 import TableSkeleton from "@/app/components/ui/TableSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/context/AuthProvider";
 
 import {
   getGoals,
@@ -48,6 +49,7 @@ const emptyGoal = {
 };
 
 export default function GoalsPage() {
+  const { hasPermission, user } = useAuth();
     const closeFromXRef = useRef(false);
   const [goals, setGoals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -400,13 +402,13 @@ export default function GoalsPage() {
           </div>
         </div>
 
-        <Button
+        {hasPermission("goals.create") && <Button
           onClick={handleAddClick}
           className="w-full cursor-pointer sm:w-auto"
         >
           <Plus size={16} className="mr-1" />
           Add Goal
-        </Button>
+        </Button>}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -466,13 +468,13 @@ export default function GoalsPage() {
             Create your first goal to get started.
           </p>
 
-          <Button
+          {hasPermission("goals.create") && <Button
             className="mt-5 cursor-pointer"
             onClick={handleAddClick}
           >
             <Plus size={16} className="mr-1" />
             Create Goal
-          </Button>
+          </Button>}
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border bg-white">
@@ -589,7 +591,7 @@ export default function GoalsPage() {
 
                       <td className="px-4 py-4">
                         <div className="flex justify-end gap-2">
-                          <Button
+                          {hasPermission("goals.edit") && <Button
                             type="button"
                             variant="outline"
                             size="icon"
@@ -599,9 +601,9 @@ export default function GoalsPage() {
                             }
                           >
                             <Pencil size={16} />
-                          </Button>
+                          </Button>}
 
-                          <Button
+                          {user?.role === "SUPER_ADMIN" && <Button
                             type="button"
                             variant="outline"
                             size="icon"
@@ -611,7 +613,7 @@ export default function GoalsPage() {
                             }
                           >
                             <Trash2 size={16} />
-                          </Button>
+                          </Button>}
                         </div>
                       </td>
                     </tr>
@@ -735,7 +737,7 @@ export default function GoalsPage() {
                 </div>
 
                 <p className="mt-2 text-xs text-muted-foreground">
-                  JPG, PNG or WEBP. Maximum 5MB.
+                  JPG, PNG, WEBP or AVIF. Maximum 5MB.
                 </p>
               </div>
             </div>

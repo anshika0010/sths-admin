@@ -42,6 +42,7 @@ import {
 } from "@/apiService/blogApi";
 
 import BlogEditor from "@/app/components/ui/blogEditor";
+import { useAuth } from "@/context/AuthProvider";
 
 const emptyBlog = {
     title: "",
@@ -82,6 +83,7 @@ const emptyBlog = {
 };
 
 export default function BlogsPage() {
+    const { hasPermission, user } = useAuth();
     const closeFromXRef = useRef(false);
     const [blogs, setBlogs] = useState([]);
     const contentEditorRef = useRef(null);
@@ -1335,7 +1337,7 @@ export default function BlogsPage() {
                                     No featured image
                                 </p>
                                 <p className="mt-1 text-xs text-muted-foreground">
-                                    Upload a JPG, PNG, or WEBP image.
+                                    Upload a JPG, PNG, WEBP, or AVIF image.
                                 </p>
                             </div>
                         </div>
@@ -1925,10 +1927,10 @@ export default function BlogsPage() {
                     </p>
                 </div>
 
-                <Button onClick={handleAddClick} className="w-full sm:w-auto">
+                {hasPermission("blogs.create") && <Button onClick={handleAddClick} className="w-full sm:w-auto">
                     <Plus size={16} className="mr-1" />
                     Add Blog
-                </Button>
+                </Button>}
             </div>
 
             {blogs.length === 0 ? (
@@ -1943,7 +1945,7 @@ export default function BlogsPage() {
                         No blogs yet.
                     </p>
 
-                    <Button
+                    {hasPermission("blogs.create") && <Button
                         className="mt-4"
                         onClick={
                             handleAddClick
@@ -1954,7 +1956,7 @@ export default function BlogsPage() {
                             className="mr-1"
                         />
                         Create Your First Blog
-                    </Button>
+                    </Button>}
                 </div>
             ) : (
                 <>
@@ -2073,7 +2075,7 @@ export default function BlogsPage() {
 
                                                 <td className="px-4 py-4">
                                                     <div className="flex justify-end gap-2">
-                                                        <Button
+                                                        {hasPermission("blogs.edit") && <Button
                                                             className="cursor-pointer"
                                                             variant="outline"
                                                             size="icon"
@@ -2081,9 +2083,9 @@ export default function BlogsPage() {
                                                             aria-label={`Edit ${blog.title || "blog"}`}
                                                         >
                                                             <Pencil size={16} />
-                                                        </Button>
+                                                        </Button>}
 
-                                                        <Button
+                                                        {user?.role === "SUPER_ADMIN" && <Button
                                                             className="cursor-pointer text-destructive hover:text-destructive"
                                                             variant="outline"
                                                             size="icon"
@@ -2091,7 +2093,7 @@ export default function BlogsPage() {
                                                             aria-label={`Delete ${blog.title || "blog"}`}
                                                         >
                                                             <Trash2 size={16} />
-                                                        </Button>
+                                                        </Button>}
                                                     </div>
                                                 </td>
                                             </tr>
@@ -2174,7 +2176,7 @@ export default function BlogsPage() {
                                         </span>
 
                                         <div className="flex gap-2">
-                                            <Button
+                                            {hasPermission("blogs.edit") && <Button
                                                 className="h-8 w-8 cursor-pointer"
                                                 variant="outline"
                                                 size="icon"
@@ -2182,9 +2184,9 @@ export default function BlogsPage() {
                                                 aria-label={`Edit ${blog.title || "blog"}`}
                                             >
                                                 <Pencil size={14} />
-                                            </Button>
+                                            </Button>}
 
-                                            <Button
+                                            {user?.role === "SUPER_ADMIN" && <Button
                                                 className="h-8 w-8 cursor-pointer text-destructive hover:text-destructive"
                                                 variant="outline"
                                                 size="icon"
@@ -2192,7 +2194,7 @@ export default function BlogsPage() {
                                                 aria-label={`Delete ${blog.title || "blog"}`}
                                             >
                                                 <Trash2 size={14} />
-                                            </Button>
+                                            </Button>}
                                         </div>
                                     </div>
                                 </article>

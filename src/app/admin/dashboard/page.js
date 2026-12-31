@@ -58,7 +58,7 @@ export default function DashboardPage() {
         try {
           const token = sessionStorage.getItem("shaktitools_admin_token");
           const response = await axios.get(
-            `${process.env.NEXT_PUBLIC_BASE_URL}/api/products/top-selling`,
+            `${process.env.NEXT_PUBLIC_BASE_URL}/api/products/dashboard/top-selling`,
             {
               headers: {
                 "Content-Type": "application/json",
@@ -97,42 +97,6 @@ export default function DashboardPage() {
 
   const statsData = [
     {
-      id: "products",
-      label: "Total Products",
-      value: stats?.totalProducts || 0,
-      formattedValue: String(stats?.totalProducts || 0),
-      icon: "package",
-      sparkline: []
-    },
-
-    {
-      id: "orders",
-      label: "Total Orders",
-      value: stats?.totalOrders || 0,
-      formattedValue: String(stats?.totalOrders || 0),
-      icon: "shopping-cart",
-      sparkline: []
-    },
-
-    {
-      id: "users",
-      label: "Total Users",
-      value: stats?.totalUsers || 0,
-      formattedValue: String(stats?.totalUsers || 0),
-      icon: "users",
-      sparkline: []
-    },
-
-    {
-      id: "pendingOrders",
-      label: "Pending Orders",
-      value: stats?.pendingOrders || 0,
-      formattedValue: String(stats?.pendingOrders || 0),
-      icon: "clock",
-      sparkline: []
-    },
-
-    {
       id: "payment",
       label: "Total Payment Received",
       value: Number(stats?.totalPaymentReceived || 0),
@@ -142,13 +106,52 @@ export default function DashboardPage() {
       icon: "credit-card",
       sparkline: []
     },
-
+    {
+      id: "orders",
+      label: "Total Orders",
+      value: stats?.totalOrders || 0,
+      formattedValue: String(stats?.totalOrders || 0),
+      icon: "shopping-cart",
+      sparkline: []
+    },
+    {
+      id: "fullyPaidOrders",
+      label: "Fully Paid Orders",
+      value: stats?.fullyPaidOrders || 0,
+      formattedValue: String(stats?.fullyPaidOrders || 0),
+      icon: "cart",
+      sparkline: []
+    },
+    {
+      id: "pendingOrders",
+      label: "Pending Orders",
+      value: stats?.pendingOrders || 0,
+      formattedValue: String(stats?.pendingOrders || 0),
+      icon: "clock",
+      sparkline: []
+    },
+    {
+      id: "products",
+      label: "Total Products",
+      value: stats?.totalProducts || 0,
+      formattedValue: String(stats?.totalProducts || 0),
+      icon: "package",
+      sparkline: []
+    },
     {
       id: "lowStock",
       label: "Low Stock Variants",
       value: stats?.lowStockVariants || 0,
       formattedValue: String(stats?.lowStockVariants || 0),
       icon: "alert-triangle",
+      sparkline: []
+    },
+    {
+      id: "users",
+      label: "Total Users",
+      value: stats?.totalUsers || 0,
+      formattedValue: String(stats?.totalUsers || 0),
+      icon: "users",
       sparkline: []
     },
   ];

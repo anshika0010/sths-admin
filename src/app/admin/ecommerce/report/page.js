@@ -19,7 +19,7 @@ const STATUS_COLORS = {
     on_the_way: "bg-indigo-400",
     delivered: "bg-emerald-500",
     cancelled: "bg-red-400",
-    refunded: "bg-slate-400",
+    refunded: "bg-orange-400",
 };
 
 function formatCurrency(value) {
